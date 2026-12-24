@@ -173,7 +173,7 @@ function allowed(s: Demo, a: string, b: string) {
     !blocked(s, a, b)
   );
 }
-function friends(s: Demo, a: string, b: string) {
+export function friends(s: Demo, a: string, b: string) {
   return allowed(s, a, b) && allowed(s, b, a) && s.edges[pair(a, b)]?.accepted === true;
 }
 function sample(id: string): Academic {

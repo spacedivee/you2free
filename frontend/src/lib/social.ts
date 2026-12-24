@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { applySocial, type Command, demo, project, viewSchema } from "../../../shared/social";
 import { ApiError, request } from "./api";
-import { guestSocial, local } from "./preview";
+import { chat, guestSocial, local } from "./preview";
 
 const path = "preview/me/social";
 const key = ["social"] as const;
@@ -32,6 +32,7 @@ export function useSocial() {
           body: JSON.stringify(input),
         });
       guestSocial.value = applySocial(current(), input, Date.now());
+      chat.purge(guestSocial.value, Date.now());
       return project(guestSocial.value, Date.now());
     },
     onSuccess: async (data) => {

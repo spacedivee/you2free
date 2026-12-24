@@ -1,0 +1,224 @@
+.panel:has(.dm) {
+  max-width: 1060px;
+}
+.dm {
+  overflow-wrap: anywhere;
+}
+.dm header,
+.dmTools,
+.dm form div,
+.dm header label,
+.dm aside button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dm header,
+.dm form div {
+  justify-content: space-between;
+}
+.dm header {
+  padding: 22px 4%;
+  background: var(--surface);
+}
+.dm h1 {
+  font-size: clamp(1.8rem, 4vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  margin: 2px 0;
+}
+.dm h2 {
+  font-weight: 700;
+  font-size: 1.12rem;
+}
+.dm select,
+.dm textarea {
+  padding: 10px;
+  border: 1px solid #aac7ba;
+  border-radius: 10px;
+  background: white;
+}
+.dm select {
+  max-width: 100%;
+}
+.dmGrid {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+}
+.dm aside {
+  padding: 22px 14px;
+  border-right: 1px solid var(--line);
+}
+.dm aside h2 {
+  margin: 0 12px 14px;
+}
+.dm aside button {
+  border-radius: 12px;
+  padding: 12px;
+  font-weight: 600;
+  width: 100%;
+  text-align: left;
+}
+.dm aside button:is(:hover, [aria-pressed="true"]) {
+  background: #e1f3eb;
+}
+.dm aside span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+}
+.dm aside b {
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+.dmEmpty {
+  margin: auto;
+  padding: 80px 24px;
+  text-align: center;
+  max-width: 370px;
+  min-height: 420px;
+}
+.dmEmpty svg {
+  margin: 40px auto 18px;
+  color: var(--accent);
+}
+.dmEmpty p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+.dm section {
+  min-width: 0;
+}
+.dmTools {
+  padding: 12px 20px;
+  gap: 8px;
+}
+.dmTools h2 {
+  margin-right: auto;
+}
+.dmTools .bare,
+.dmTools .text {
+  padding: 6px;
+}
+.dmTools details {
+  position: relative;
+  margin-left: auto;
+}
+.dmTools summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.dmTools details div {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  display: grid;
+  gap: 8px;
+  background: white;
+  box-shadow: var(--shade);
+  min-width: 194px;
+  padding: 10px;
+  z-index: 2;
+}
+.dmInfo,
+.dm > p {
+  background: #eff6f2;
+  padding: 12px 22px;
+  color: #39584c;
+  font-size: 0.86rem;
+}
+.dmLog {
+  height: clamp(240px, 41dvh, 510px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  background: #fafbf9;
+  color: var(--muted);
+}
+.dmLog article {
+  background: #e9efeb;
+  border-radius: 16px 16px 16px 4px;
+  padding: 12px 16px;
+  max-width: min(90%, 470px);
+  color: var(--ink);
+}
+.dmLog article[data-mine="true"] {
+  background: var(--accent);
+  color: white;
+  align-self: flex-end;
+  border-radius: 16px 16px 4px 16px;
+}
+.dmLog p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+}
+.dmLog small {
+  font-size: 0.78rem;
+  display: block;
+}
+.dmLog button.text {
+  padding: 0;
+  min-height: 34px;
+  font-size: 0.82rem;
+}
+.dm form {
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+.dm textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 58px;
+  margin-bottom: 8px;
+}
+.dm form small {
+  color: var(--muted);
+}
+.dm form [role="status"] {
+  font-size: 0.88rem;
+  color: var(--error);
+}
+@media (max-width: 740px) {
+  .dmGrid {
+    display: block;
+  }
+  .dmGrid[data-open="true"] aside,
+  .dmGrid[data-open="false"] .dmEmpty {
+    display: none;
+  }
+  .dm aside {
+    min-height: 310px;
+  }
+  .dmTools {
+    padding: 8px 12px;
+  }
+  .dmTools h2 {
+    font-size: 1rem;
+  }
+  .dmInfo,
+  .dmLog,
+  .dm form {
+    padding: 12px;
+  }
+  .dmTools details {
+    margin-left: 0;
+  }
+  .dmLog {
+    height: 36dvh;
+    min-height: 210px;
+  }
+  .dmGrid[data-open="false"] section {
+    display: none;
+  }
+}

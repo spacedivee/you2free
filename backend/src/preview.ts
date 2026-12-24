@@ -9,6 +9,7 @@ import { failure, Rejection, readJson } from "./middleware/problem";
 import { timetable } from "./repositories/academic";
 import { calendar } from "./repositories/calendar";
 import { compare } from "./repositories/compare";
+import { messages } from "./repositories/messages";
 import { persist, readViewer } from "./repositories/preview";
 import { social } from "./repositories/social";
 import { changeImage, cleanMedia, serveImage } from "./services/avatar";
@@ -68,6 +69,10 @@ app.all("*", async (c) => {
     if (nextStep(state)) throw new Rejection("forbidden");
     return c.json(await compare(c.env.DB, owner, req, state.version));
   }
+  if (route === "/messages" && method === "POST") {
+    if (nextStep(state)) throw new Rejection("forbidden");
+    return c.json(await messages(c.env.DB, owner, req));
+  }
   if (route === "/me/social") {
     if (nextStep(state)) throw new Rejection("forbidden");
     return c.json(await social(c.env.DB, owner, req));
@@ -81,7 +86,10 @@ app.all("*", async (c) => {
     return c.json(await calendar(c.env.DB, owner, req));
   }
   if (route === "/exit" && method === "POST") {
-    await c.env.DB.prepare("UPDATE preview_viewer SET expires=0 WHERE id=?").bind(owner).run();
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE preview_viewer SET expires=0 WHERE id=?").bind(owner),
+      c.env.DB.prepare("DELETE FROM preview_dm WHERE owner=?").bind(owner),
+    ]);
     deleteCookie(c, cookie, { path: prefix });
     c.executionCtx.waitUntil(cleanMedia(c.env));
     return c.json({ closed: true });

@@ -1,5 +1,7 @@
 # YouFree 2.0
 
+[Phase 10 temporary messages](docs/phase-10/README.md) covers fictional friend conversations, first-view expiry and unread counts.
+
 [Phase 9 shared event preview](docs/phase-9/README.md) adds invitation letters, guest responses, host edits and shared calendar entries to the fictional demo.
 
 [Phase 8 Find Time](docs/phase-8/README.md) compares shared fictional availability and previews unsaved plans.

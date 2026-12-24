@@ -5,10 +5,11 @@ export const pages = [
   { id: "academics", path: "/academics", title: "Classes" },
   { id: "events", path: "/events", title: "Events" },
   { id: "social", title: "Friends", path: "/friends" },
+  { id: "messages", path: "/messages", title: "Messages" },
   { id: "profile", path: "/profile", title: "Profile" },
   { id: "settings", path: "/settings", title: "Settings" },
 ] as const;
-const disabled = ["/messages", "/login", "/register"];
+const disabled = ["/login", "/register"];
 export const setupPath = (step: Step) => "/onboarding/" + step;
 export function resolve(path: string, state: Snapshot) {
   const missing = nextStep(state);

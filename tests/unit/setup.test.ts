@@ -8,6 +8,7 @@ test("incomplete setup cannot be skipped, explicit declines count", () => {
     "/",
     "/profile/edit",
     "/settings/privacy",
+    "/messages",
     "/inbox",
     "/groups",
     "/classmates",
@@ -33,7 +34,8 @@ test("incomplete setup cannot be skipped, explicit declines count", () => {
   if (!done) throw Error();
   expect(applyEdit(done, review, 6)).toEqual(done);
   expect(resolve("/onboarding/profile", done).path).toBe("/");
-  expect(resolve("/messages", done).title).toBe("Not available yet");
+  expect(resolve("/messages", done).id).toBe("messages");
+  expect(resolve("/login", done).title).toBe("Not available yet");
   expect(resolve("/unknown", done).title).toBe("Page not found");
 });
 test("validate Unicode, timezone and explicit choices", () => {

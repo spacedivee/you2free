@@ -6,5 +6,6 @@
   "database/preview/0001_preview.sql": "d966e64327432b752f5d0117cbad36429d62ed279918e5a6d5a912a69dbed9cb",
   "database/preview/0002_calendar.sql": "65f5f123dcebc63b35c119d61b747933a4eefedc9efbc42426407cf9425cfebe",
   "database/preview/0003_academic.sql": "34da568afe554af0bb3be807bb052982e1fcae4ab27898071345657819b4f2b2",
-  "database/preview/0004_social.sql": "385c29d539530155ec4d68e34bb46238ca8512cdec7d6a67d15fda4d41d1f545"
+  "database/preview/0004_social.sql": "385c29d539530155ec4d68e34bb46238ca8512cdec7d6a67d15fda4d41d1f545",
+  "database/preview/0005_messages.sql": "4a4531d1f67f302705d6b6cc21aba9bb95e83f9348082841f95f2669c49ebf5c"
 }

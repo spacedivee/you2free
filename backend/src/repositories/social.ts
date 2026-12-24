@@ -27,12 +27,22 @@ export async function social(db: D1Database, owner: string, req: Request) {
       err instanceof Error && err.message === "Limited" ? "rate_limited" : "invalid",
     );
   }
-  const write = await db
+  const transition = db
     .prepare(
       "INSERT INTO preview_social(owner,version,payload,operation,updated) VALUES(?,?,?,?,?) ON CONFLICT(owner) DO UPDATE SET version=excluded.version,payload=excluded.payload,operation=excluded.operation,updated=excluded.updated WHERE preview_social.version=?",
     )
-    .bind(owner, next.revision, JSON.stringify(next), operation, now, current.revision)
-    .run();
+    .bind(owner, next.revision, JSON.stringify(next), operation, now, current.revision);
+  const statements = [transition];
+  if (input.command.action === "block" || input.command.action === "remove") {
+    const edge = current.edges[[current.actor, input.command.who ?? ""].sort().join("|")];
+    if (edge)
+      statements.push(
+        db
+          .prepare("DELETE FROM preview_dm WHERE changes()=1 AND owner=? AND edge=?")
+          .bind(owner, edge.id),
+      );
+  }
+  const [write] = await db.batch(statements);
   if (!write.meta.changes) throw new Rejection("stale");
   return project(next, now);
 }

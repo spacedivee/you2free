@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { type Command, cast, type SocialView } from "../../../shared/social";
+import { useCounts, useHints } from "../lib/messages";
 import { useRefresh, useSocial } from "../lib/social";
 import "./social.css";
 
@@ -29,10 +30,13 @@ const sections = [
   ["/groups", "Groups", UsersRound],
   ["/inbox", "Inbox", Bell],
 ] as const;
+
 export function Inbox({ go }: Go) {
+  useHints();
   useRefresh();
   const { query } = useSocial();
-  const count = query.isError ? 0 : (query.data?.inbox.filter((n) => !n.read).length ?? 0);
+  const { total } = useCounts(query.data?.revision);
+  const count = query.isError ? 0 : total + (query.data?.inbox.filter((n) => !n.read).length ?? 0);
   return (
     <button
       type="button"
@@ -42,7 +46,7 @@ export function Inbox({ go }: Go) {
       onClick={() => go("/inbox")}
     >
       <Bell size={19} />
-      {count > 0 && <span>{count}</span>}
+      {count > 0 && <span>{count > 99 ? "99+" : count}</span>}
     </button>
   );
 }
@@ -376,6 +380,7 @@ const labels = {
   transferred: "accepted ownership of",
 };
 function Content({ path, d, run, go }: Go & { path: string; d: SocialView; run: Run }) {
+  const { total } = useCounts(d.revision);
   const [searched, search] = useState(false);
   const incoming = d.requests.filter((x) => x.relation === "incoming");
   const outgoing = d.requests.filter((x) => x.relation === "outgoing");
@@ -467,13 +472,18 @@ function Content({ path, d, run, go }: Go & { path: string; d: SocialView; run: 
   if (path === "/inbox")
     return (
       <>
+        {total > 0 && (
+          <button type="button" className="outline" onClick={() => go("/messages")}>
+            Messages · {total} unread
+          </button>
+        )}
         {d.inbox.some((n) => !n.read) && (
           <button type="button" className="text" onClick={() => run({ action: "readAll" })}>
             <Check size={16} />
             Mark all read
           </button>
         )}
-        {!d.inbox.length && <p>Nothing new in this inbox.</p>}
+        {!total && !d.inbox.length && <p>Nothing new in this inbox.</p>}
         {d.inbox.map((n) => (
           <article className="notice-card" key={n.id}>
             <p>
@@ -639,7 +649,7 @@ export default function Social({ path, go }: Go & { path: string }) {
               >
                 <Icon size={18} />
                 {title}
-                {count > 0 && <span>{count}</span>}
+                {count > 0 && <span>{count > 99 ? "99+" : count}</span>}
               </button>
             );
           })}

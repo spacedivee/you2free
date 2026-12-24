@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { SampleChat } from "../../../shared/messages";
 import { applyEdit, blank, type Edit, snapshot } from "../../../shared/setup";
 import { ApiError, request } from "./api";
 export const local = location.hostname === "127.0.0.1";
 const headers = { "X-YouFree-Preview": "local" };
 const path = "preview/";
+export const chat = new SampleChat();
 export const guestEvents = new Map<string, import("../../../shared/calendar").RecordItem>();
 export const guestAcademic: { value?: import("../../../shared/academic").Academic } = {};
 export const guestSocial: { value?: import("../../../shared/social").Demo } = {};
@@ -65,6 +67,7 @@ export async function exitPreview() {
   if (photo) URL.revokeObjectURL(photo);
   photo = "";
   guestSocial.value = undefined;
+  chat.clear();
   guestEvents.clear();
   guestAcademic.value = undefined;
   memory = blank();

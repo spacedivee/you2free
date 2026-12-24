@@ -10,6 +10,8 @@ async function check(path, status, method = "GET") {
   assert.equal(res.status, status, path);
   return res;
 }
+await check("/api/v1/preview/messages", 404, "POST");
+await check("/api/v1/messages", 404, "POST");
 const home = await (await check("/", 200)).text();
 const asset = home.match(/\/assets\/index-[\w-]+\.js/)?.[0];
 assert.ok(asset);
