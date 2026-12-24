@@ -9,7 +9,7 @@ function visit(file, stack = []) {
   const root = file.split(sep)[0];
   const code = readFileSync(file, "utf8");
   for (const [, source] of code.matchAll(
-    /(?:from\s*|import\s*\(?\s*|require\s*\(\s*)["']([^"']+)["']/g,
+    /(?:\bfrom\s+|import\s*\(?\s*|require\s*\(\s*)["']([^"']+)["']/g,
   )) {
     if (/(^|[/\\])archive\b/i.test(source)) throw Error("Archive reference");
     if (!source.startsWith(".")) {
@@ -23,10 +23,12 @@ function visit(file, stack = []) {
           "hono",
           "hono/cookie",
           "zod",
+          "@js-temporal/polyfill",
         ].includes(source)
       )
         throw Error("Unexpected dependency " + source);
-      if (root === "shared" && source !== "zod") throw Error("Shared runtime dependency");
+      if (root === "shared" && source !== "zod" && source !== "@js-temporal/polyfill")
+        throw Error("Shared runtime dependency");
       continue;
     }
     const target = normalize(join(dirname(file), source));

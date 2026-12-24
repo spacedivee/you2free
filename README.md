@@ -1,5 +1,7 @@
 # YouFree 2.0
 
+[Phase 5 personal calendar](docs/phase-5/README.md) covers recurring events, day availability and local persistence tests.
+
 [Phase 4 guest preview](docs/phase-4/README.md) covers onboarding, profile photos, privacy choices and the Find Time landing page.
 
 [Phase 3 identity and privacy checkpoint](docs/phase-3/README.md) covers local policy tests and authentication benchmarks. Public signup remains closed.

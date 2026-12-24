@@ -1,11 +1,11 @@
 import { allowed, nextStep, type Snapshot, type Step, steps } from "../../../shared/setup";
 export const pages = [
   { id: "home", path: "/", title: "Find Time" },
+  { id: "calendar", path: "/calendar", title: "Calendar" },
   { id: "profile", path: "/profile", title: "Profile" },
   { id: "settings", path: "/settings", title: "Settings" },
 ] as const;
 const disabled = [
-  "/calendar",
   "/academics",
   "/friends",
   "/groups",

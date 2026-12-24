@@ -15,10 +15,10 @@ export class Rejection extends Error {
     super(code);
   }
 }
-export async function readJson(req: Request) {
+export async function readJson(req: Request, limit = 4096) {
   if (req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
     throw new Rejection("media_type");
-  const limit = 4096;
+
   if (Number(req.headers.get("content-length")) > limit) throw new Rejection("too_large");
   const reader = req.body?.getReader();
   if (!reader) throw new Rejection("malformed");

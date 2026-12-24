@@ -1,10 +1,12 @@
 // Local Wrangler entry only. Staging explicitly bundles index.ts and has no preview bindings.
+
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
 import { edit, nextStep } from "../../shared/setup";
 import worker from "./index";
 import { failure, Rejection, readJson } from "./middleware/problem";
+import { calendar } from "./repositories/calendar";
 import { persist, readViewer } from "./repositories/preview";
 import { changeImage, cleanMedia, serveImage } from "./services/avatar";
 
@@ -59,6 +61,10 @@ app.all("*", async (c) => {
   }
   if (!owner) throw new Rejection("unauthenticated");
   const state = await readViewer(c.env.DB, owner);
+  if (route === "/me/calendar") {
+    if (nextStep(state)) throw new Rejection("forbidden");
+    return c.json(await calendar(c.env.DB, owner, req));
+  }
   if (route === "/exit" && method === "POST") {
     await c.env.DB.prepare("UPDATE preview_viewer SET expires=0 WHERE id=?").bind(owner).run();
     deleteCookie(c, cookie, { path: prefix });

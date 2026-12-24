@@ -1,6 +1,7 @@
 import { QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
+  CalendarDays,
   Clock3,
   LogOut,
   RotateCcw,
@@ -8,7 +9,16 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import { Component, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Component,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { type Edit, nextStep, type Snapshot } from "../../../shared/setup";
 import { Landscape } from "../components/Landscape";
@@ -21,6 +31,7 @@ import { pages, resolve } from "./routes";
 import { Status } from "./Status";
 import "./style.css";
 
+const Calendar = lazy(() => import("../features/Calendar"));
 const client = createCache();
 const key = ["preview", "self"] as const;
 const status = location.pathname === "/status" || location.pathname === "/status/details";
@@ -224,7 +235,7 @@ function Guest() {
         {!setup && !nextStep(s) && (
           <nav aria-label="Main">
             {pages.map(({ path: url, title, id }, index) => {
-              const Icon = [Clock3, UserRound, Settings][index];
+              const Icon = [Clock3, CalendarDays, UserRound, Settings][index];
               return (
                 <a
                   key={id}
@@ -255,7 +266,15 @@ function Guest() {
       </header>
       <main id="content" className="center">
         {message && <p role="alert">{message}</p>}
-        <section className={setup ? "panel onboarding" : "panel standalone"}>
+        <section
+          className={
+            setup
+              ? "panel onboarding"
+              : route.id === "calendar"
+                ? "panel calendar-panel"
+                : "panel standalone"
+          }
+        >
           {setup && <Rail step={route.step} go={go} />}
           <Boundary key={route.path}>
             {setup || editPage ? (
@@ -272,6 +291,10 @@ function Guest() {
                 image={(file, version) => mutation.mutateAsync({ file, version })}
                 refresh={refresh}
               />
+            ) : route.id === "calendar" ? (
+              <Suspense fallback={<p role="status">Opening calendar…</p>}>
+                <Calendar dirty={dirty} zone={s.timezone ?? "UTC"} />
+              </Suspense>
             ) : showHome ? (
               <Home s={s} go={go} />
             ) : route.id === "profile" ? (
@@ -332,11 +355,15 @@ function Home({ s, go }: { s: Snapshot; go: (url: string) => void }) {
           </div>
         </div>
         <p className="subtitle">
-          Schedule comparison is coming later. For now, you can edit your profile or change your
+          Add events to your calendar to see your availability. You can also edit your profile and
           privacy preferences.
         </p>
         <div className="row">
-          <button className="primary" type="button" onClick={() => go("/profile/edit")}>
+          <button className="primary" type="button" onClick={() => go("/calendar")}>
+            <CalendarDays size={17} />
+            Open calendar
+          </button>
+          <button className="outline" type="button" onClick={() => go("/profile/edit")}>
             Edit profile <ArrowRight size={17} />
           </button>
           <button type="button" className="outline" onClick={() => go("/settings")}>
