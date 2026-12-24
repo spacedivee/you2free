@@ -1,0 +1,5 @@
+# Environment inventory
+
+Local and CI use synthetic Miniflare data only. Staging uses dev, you2free-staging.dd-dd-david00.workers.dev, DB you2free-staging-db in ENAM. The reviewed nonsecret account and database IDs are pinned in scripts/target.mjs. No shared credentials, domain routes, live data, paid service or production target. Do not modify you2free-dev, whos-free or Hui En's test environment. Staging is publicly reachable. Noindex is not access control.
+
+The owner controls GitHub and Cloudflare. Use MFA and recovery methods. Keep local values in ignored .dev.vars. No application secrets are needed. VITE_ values are public. Never commit credentials or copy them to logs. Future runtime secrets must be set on the individual Worker. Owner rotates STAGING_DEPLOY_TOKEN in the protected staging environment by issuing a scoped replacement, testing staging and revoking the old token. Restrict it to staging account Worker script edits and D1 operations. Account-level permissions can reach other resources, so require reviewed code, environment approval and trusted maintainers.

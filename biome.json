@@ -1,0 +1,16 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!**/node_modules",
+      "!!dist",
+      "!!backend/bindings.d.ts",
+      "!!package-lock.json",
+      "!!.wrangler",
+      "!!test-results",
+      "!!archive"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "linter": { "rules": { "preset": "recommended" } }
+}

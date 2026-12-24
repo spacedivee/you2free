@@ -1,0 +1,43 @@
+{
+  "name": "you2free",
+  "version": "2.0.0-dev",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.21.x"
+  },
+  "scripts": {
+    "dev": "npm run build && npm run db:local && npm run preview",
+    "preview": "wrangler dev --local --ip 127.0.0.1 --port 8787 --show-interactive-dev-session=false",
+    "db:local": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file database/fixtures/local.sql",
+    "types": "wrangler types backend/bindings.d.ts --strict-vars=false",
+    "typecheck": "npm run types && tsc -p frontend && tsc -p backend && tsc -p tsconfig.tools.json",
+    "lint": "biome check . && node scripts/boundaries.mjs",
+    "build": "vite build && wrangler deploy --dry-run --outdir dist/worker && node scripts/assets.mjs",
+    "test": "vitest run tests/unit",
+    "test:worker": "vitest run tests/worker",
+    "test:e2e": "playwright test",
+    "check:target": "node scripts/target.mjs",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:worker && npm run db:local && npm run test:e2e"
+  },
+  "dependencies": {
+    "hono": "5.0.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "miniflare": "5.20261217.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

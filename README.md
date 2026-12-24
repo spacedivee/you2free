@@ -1,2 +1,18 @@
-# you2free
-a rewrite of youfree.ca with a new vision
+# YouFree 2.0
+
+Phase 1 serves a status screen, a Worker API and two synthetic D1 markers. No account or calendar data is collected.
+
+Use Node 24.21.0 with npm on Windows or Linux. From a fresh dev checkout run
+
+```sh
+npm ci
+npx --no-install playwright install --with-deps chromium --only-shell
+npm run verify
+npm run dev
+```
+
+On Windows omit --with-deps. Open http://127.0.0.1:8787. Restart dev after client changes. Local development needs no Cloudflare login. Stop dev before testing to avoid competing for local SQLite files.
+
+[Toolchain](docs/toolchain.md) · [Architecture](docs/architecture.md) · [API](docs/api-baseline.md) · [Environment inventory](docs/environments.md) · [Legacy](docs/legacy-inventory.md) · [Acceptance](docs/acceptance.md)
+
+[Deploy](docs/runbooks/deploy.md) · [Recovery](docs/runbooks/recovery.md) · [Incidents](docs/runbooks/incidents.md) · [Cost](docs/runbooks/cost.md)

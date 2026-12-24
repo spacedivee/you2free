@@ -1,0 +1,6 @@
+CREATE TABLE metadata (
+ key TEXT PRIMARY KEY NOT NULL CHECK(length(key) BETWEEN 1 AND 32),
+ value TEXT NOT NULL CHECK(length(value) BETWEEN 1 AND 64),
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) STRICT;
+INSERT INTO metadata(key,value) VALUES ('schema','1');
