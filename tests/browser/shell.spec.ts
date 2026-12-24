@@ -29,6 +29,11 @@ for (const width of [375, 1280]) {
   });
 }
 test("routing and headers", async ({ request, page }) => {
+  for (const action of ["register", "login", "recover", "password", "logout", "logout-all"]) {
+    const res = await request.post("/api/v1/auth/" + action, { data: {} });
+    expect(res.status()).toBe(404);
+    expect(res.headers()["set-cookie"]).toBeUndefined();
+  }
   const home = await request.get("/");
   expect(home.headers()["content-security-policy"]).toContain("frame-ancestors");
   expect(home.headers()["cache-control"]).toContain("no-cache");
@@ -41,6 +46,8 @@ test("routing and headers", async ({ request, page }) => {
     "/api/v1/export",
     "/api/v1/fixtures",
     "/api/v1/me",
+    "/api/v1/auth/session",
+    "/api/v1/admin/reports",
     "/api/v1/calendar/events",
   ]) {
     const response = await page.goto(path);

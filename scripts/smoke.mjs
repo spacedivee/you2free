@@ -23,7 +23,13 @@ assert.equal((await (await check("/api/v1/ready", 200)).json()).status, "ready")
 assert.equal((await (await check("/api/v1/unknown", 404)).json()).code, "not_found");
 assert.equal((await check("/api/v1/ready", 405, "POST")).headers.get("allow"), "GET");
 await check("/assets/missing.js", 404);
-for (const path of ["/api/v1/fixtures", "/api/v1/me", "/api/v1/calendar/events"]) {
+for (const path of [
+  "/api/v1/fixtures",
+  "/api/v1/me",
+  "/api/v1/auth/session",
+  "/api/v1/admin/reports",
+  "/api/v1/calendar/events",
+]) {
   const response = await check(path, 404);
   assert.match(response.headers.get("content-type") ?? "", /^application\/problem\+json/);
   assert.equal((await response.json()).code, "not_found");

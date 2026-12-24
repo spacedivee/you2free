@@ -1,5 +1,7 @@
 # YouFree 2.0
 
+[Phase 3 identity and privacy checkpoint](docs/phase-3/README.md) covers local policy tests and authentication benchmarks. Public signup remains closed.
+
 [Phase 2 data foundations and verification](docs/phase-2/README.md) use disposable databases and isolated browser fixtures.
 
 The public build serves a status screen, a Worker API and two synthetic D1 markers. No account or calendar data is collected.

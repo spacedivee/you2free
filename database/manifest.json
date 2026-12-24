@@ -1,5 +1,6 @@
 {
   "database/migrations/0001_metadata.sql": "5eb10db73eb798a2c8205ec19f86962e64323c667d734ae09bbaac748a72f440",
   "database/test-only/0001_items.sql": "e3df1b85115afe9d92cdaedee339c1d1ddd65ff6674c5e1e8fb842981270ac37",
-  "database/test-only/0002_operations.sql": "961866bb1bd9b9b83f2e06e5e4f59f7363e38991eef13f1b8a51d46c31f7e0c6"
+  "database/test-only/0002_operations.sql": "961866bb1bd9b9b83f2e06e5e4f59f7363e38991eef13f1b8a51d46c31f7e0c6",
+  "database/test-only/0003_safety.sql": "104cb3e4249c8f8c58eed92978105014945ab3934da513fb96e6b957c17a19b9"
 }
