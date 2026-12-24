@@ -14,3 +14,7 @@ The deployed app retains the status screen. Only the disposable harness contains
 | 75      | Foundation workflow for this SHA                                   | Locked build, type checks, local Worker and Chromium. Staging smoke uses scripts/smoke.mjs.                                   |
 
 Phase 1 evidence established dev write access, a reproducible build, isolated D1 and rollback. Manual staging releases remain gated on GitHub checks. Protected deployment, billing alerts and branch controls need owner review. No automatic production release. Review geographic handling, deletion evidence, limits, recovery objectives, authorization and account recovery before Phase 3. No private product schema or user endpoints were created.
+
+## Initial evidence · 24 December 2026
+
+[Foundation run 51517561950](https://github.com/spacedivee/you2free/actions/runs/51517561950) verified dev e34b937c22c59f89e4e409ca8d3d8413e5e7d99b. Local clean installation reported zero known dependency vulnerabilities. Nine unit tests, seven runtime tests and four Chromium tests passed in the initial local suite. No staging migrations were pending and the provider returned a recovery bookmark. Generated .staging.json is ignored by Git and Biome. Deployment still requires the clean dev, resource and revision guards.

@@ -8,6 +8,7 @@
       "!!package-lock.json",
       "!!.wrangler",
       "!!test-results",
+      "!!.staging.json",
       "!!archive"
     ]
   },
