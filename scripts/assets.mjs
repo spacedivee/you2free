@@ -5,9 +5,11 @@ for (const file of readdirSync("dist/client", { recursive: true })) {
   if (!/^(index\.html|_headers|assets[/\\]index-[\w-]+\.(js|css))$/.test(file))
     throw Error("Unexpected public asset " + file);
   if (
-    /archive[/\\]|homeExportButton|homeImportButton|CLOUDFLARE_API_TOKEN|\.dev\.vars|BEGIN PRIVATE KEY/i.test(
+    /archive[/\\]|fixture_item|X-Test-Actor|homeExportButton|homeImportButton|CLOUDFLARE_API_TOKEN|\.dev\.vars|BEGIN PRIVATE KEY/i.test(
       readFileSync("dist/client/" + file, "utf8"),
     )
   )
     throw Error("Forbidden client content");
 }
+if (/fixture_item|X-Test-Actor|fixture_owner/i.test(readFileSync("dist/worker/index.js", "utf8")))
+  throw Error("Test code in Worker");

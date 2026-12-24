@@ -1,22 +1,24 @@
-import { useEffect, useState } from "react";
+import { QueryClientProvider, useIsFetching, useQuery } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
-import { probe } from "../lib/api";
+import { probes } from "../lib/api";
+import { createCache, keys, useOnline } from "../lib/cache";
 import "./style.css";
 
+const client = createCache();
 function App() {
-  const [attempt, retry] = useState(0);
-  const [result, setResult] = useState<boolean[]>();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: retry increments attempt to start a new probe
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([probe("health", controller.signal), probe("ready", controller.signal)]).then(
-      (values) => {
-        if (!controller.signal.aborted) setResult(values);
-      },
-    );
-    return () => controller.abort();
-  }, [attempt]);
-  const ok = result?.every(Boolean);
+  const health = useQuery({
+    queryKey: keys.status("health"),
+    queryFn: ({ signal }) => probes.health(signal),
+  });
+  const ready = useQuery({
+    queryKey: keys.status("ready"),
+    queryFn: ({ signal }) => probes.ready(signal),
+  });
+  const pending = useIsFetching() > 0;
+  const offline = !useOnline() || health.isPaused || ready.isPaused;
+  const result = [health.isSuccess, ready.isSuccess];
+  const ok = result.every(Boolean);
+  const initial = health.isPending || ready.isPending;
   return (
     <div className="mx-auto flex min-h-svh max-w-5xl flex-col px-6">
       <header className="flex items-center justify-between py-8">
@@ -56,14 +58,24 @@ function App() {
         <section className="p-6 sm:p-9">
           <div role="status">
             <h1 className="text-3xl font-semibold tracking-tight">
-              {!result ? "Checking services…" : ok ? "All systems ready" : "Connection issue"}
+              {offline
+                ? "Offline"
+                : initial
+                  ? "Checking services…"
+                  : ok
+                    ? "All systems ready"
+                    : "Connection issue"}
             </h1>
             <p className="mt-2 mb-6 text-sm text-stone-600">
-              {!result
-                ? "Waiting for a response."
-                : ok
-                  ? "The app can reach its API and database."
-                  : "One or more checks failed. Try again in a moment."}
+              {offline
+                ? "Reconnect to check services."
+                : initial
+                  ? "Waiting for a response."
+                  : ok
+                    ? pending
+                      ? "Refreshing…"
+                      : "The app can reach its API and database."
+                    : "One or more checks failed. Try again in a moment."}
             </p>
             {["Worker API", "Database readiness"].map((label, i) => (
               <div
@@ -71,18 +83,18 @@ function App() {
                 className="flex items-center justify-between border-t border-stone-200 py-4 text-sm font-medium"
               >
                 {label}
-                <span className={result && !result[i] ? "text-red-800" : "text-emerald-800"}>
-                  {!result ? "Checking" : result[i] ? "✓ Passed" : "Failed"}
+                <span className={!initial && !result[i] ? "text-red-800" : "text-emerald-800"}>
+                  {offline ? "Offline" : initial ? "Checking" : result[i] ? "✓ Passed" : "Failed"}
                 </span>
               </div>
             ))}
           </div>
           <button
             type="button"
-            disabled={!result}
+            disabled={pending || offline}
             onClick={() => {
-              setResult(undefined);
-              retry(attempt + 1);
+              void health.refetch();
+              void ready.refetch();
             }}
             className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#214e40] py-3.5 text-sm font-semibold text-white hover:bg-emerald-950 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 disabled:opacity-70"
           >
@@ -108,4 +120,9 @@ function App() {
   );
 }
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+if (root)
+  createRoot(root).render(
+    <QueryClientProvider client={client}>
+      <App />
+    </QueryClientProvider>,
+  );

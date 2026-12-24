@@ -13,7 +13,16 @@ function visit(file, stack = []) {
   )) {
     if (/(^|[/\\])archive\b/i.test(source)) throw Error("Archive reference");
     if (!source.startsWith(".")) {
-      if (!["tailwindcss", "react", "react-dom/client", "hono", "zod"].includes(source))
+      if (
+        ![
+          "@tanstack/react-query",
+          "tailwindcss",
+          "react",
+          "react-dom/client",
+          "hono",
+          "zod",
+        ].includes(source)
+      )
         throw Error("Unexpected dependency " + source);
       if (root === "shared" && source !== "zod") throw Error("Shared runtime dependency");
       continue;

@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "types": ["node"], "allowJs": true },
-  "include": ["*.config.ts", "tests/**/*.ts"]
+  "include": ["*.config.ts", "tests/browser/*.ts", "tests/unit/*.ts", "tests/worker/*.ts"]
 }

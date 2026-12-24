@@ -1,0 +1,1 @@
+{ "extends": "../../backend/tsconfig.json", "include": ["../../backend/bindings.d.ts", "entry.ts"] }
