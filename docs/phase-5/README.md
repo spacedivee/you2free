@@ -24,9 +24,9 @@ Requests cover up to 62 days. Event spans use at most 31 date increments. The pr
 Run `npm run verify` with the development server stopped. Run `node scripts/calendar-benchmark.mjs` for five synthetic samples per size in Node with in-memory SQLite. The query plan used preview_range. One local run produced these medians. Repeated wall times share projections within each request.
 
 | Saved records | 30 days | 62 days | 62-day slots | 62-day JSON bytes |
-| --- | ---: | ---: | ---: | ---: |
-| 100 | 56 ms | 76 ms | 161 | 80,815 |
-| 500 | 50 ms | 95 ms | 249 | 110,904 |
-| 2,000 | 85 ms | 120 ms | 481 | 184,725 |
+| ------------- | ------: | ------: | -----------: | ----------------: |
+| 100           |   56 ms |   76 ms |          161 |            80,815 |
+| 500           |   50 ms |   95 ms |          249 |           110,904 |
+| 2,000         |   85 ms |  120 ms |          481 |           184,725 |
 
 These timings exclude network and rendering. Hosted Worker CPU, D1 rows scanned and written, latency percentiles and cross-device persistence still require isolated account-backed tests. The public Worker keeps calendar endpoints closed. Keep production, billing and DNS unchanged. Real account testing, physical phone and screen reader checks remain open. The calendar does not publish availability to other people or project school schedules.
