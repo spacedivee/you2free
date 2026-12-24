@@ -6,7 +6,7 @@ import { guestSocial, local } from "./preview";
 
 const path = "preview/me/social";
 const key = ["social"] as const;
-const current = () => guestSocial.value ?? demo();
+export const current = () => guestSocial.value ?? demo();
 export function useSocial() {
   const client = useQueryClient();
   const query = useQuery({

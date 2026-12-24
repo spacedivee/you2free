@@ -1,0 +1,187 @@
+.panel:has(.finder) {
+  max-width: 1100px;
+}
+.finder {
+  overflow-wrap: anywhere;
+}
+.findHero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 26px 4%;
+  background: #e2f3ec;
+}
+.findHero .scene {
+  left: auto;
+  right: 0;
+  width: 45%;
+  bottom: max(-12vw, -176px);
+  mask-image: linear-gradient(to right, transparent, #000 44%);
+}
+.findHero h1 {
+  margin: 4px 0;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-size: clamp(2rem, 4vw, 2.7rem);
+}
+.findGrid {
+  display: grid;
+  grid-template-columns: 39% minmax(0, 1fr);
+}
+.findGrid form,
+.findResults,
+.finder dialog {
+  padding: clamp(18px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.findGrid form {
+  border-right: 1px solid var(--line);
+}
+.findGrid h2,
+.findGrid h3 {
+  margin: 0;
+  font-weight: 700;
+}
+.findGrid h2 {
+  font-size: 1.32rem;
+}
+.findGrid p,
+.findGrid [role="status"] {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.findGrid label,
+.findGrid summary {
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  min-width: 0;
+}
+.findGrid :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  border: 1px solid #b6c9c1;
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 450;
+  min-height: 44px;
+  background: white;
+}
+.findPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.findChecks,
+.findHead,
+.finder footer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.findChecks label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+}
+.findChecks input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+}
+.findHead {
+  justify-content: space-between;
+}
+.findResults {
+  background: #f7faf8;
+  max-height: 850px;
+  overflow: auto;
+}
+.findEmpty {
+  margin: auto;
+  max-width: 330px;
+  text-align: center;
+  padding: 40px 0;
+}
+.findEmpty svg {
+  margin: 0 auto 18px;
+  color: var(--accent);
+}
+.findEmpty h3 {
+  margin-bottom: 8px;
+  font-size: 1.16rem;
+}
+.findResults article {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 15px;
+  padding: 17px 20px 6px;
+}
+.findResults article strong {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+.findResults article h3 {
+  margin: 6px 0;
+}
+.findResults article button {
+  padding-left: 0;
+}
+.finder footer {
+  padding: 16px 4%;
+  border-top: 1px solid var(--line);
+}
+.finder dialog {
+  margin: auto;
+  border-radius: 20px;
+  width: min(460px, 94vw);
+  max-height: 90dvh;
+  color: var(--ink);
+}
+.finder dialog::backdrop {
+  background: #092d2680;
+}
+@media (max-width: 850px) {
+  .findGrid {
+    grid-template-columns: 1fr;
+  }
+  .findHero .scene {
+    width: 48%;
+    bottom: 0;
+  }
+  .findHero p {
+    max-width: 56%;
+  }
+  .findHero {
+    padding: 22px;
+  }
+  .findResults {
+    max-height: none;
+  }
+  .findGrid form {
+    border-right: none;
+  }
+}
+@media (max-width: 440px) {
+  .findPair:has(input[type="date"]) {
+    grid-template-columns: 1fr;
+  }
+  .findHero .scene {
+    width: 60%;
+  }
+  .findHero p {
+    font-size: 0.9rem;
+  }
+  .findGrid form,
+  .findResults {
+    padding: 16px;
+  }
+}

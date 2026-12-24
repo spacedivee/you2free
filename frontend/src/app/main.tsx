@@ -22,8 +22,8 @@ import {
   useState,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { type Edit, nextStep, type Snapshot } from "../../../shared/setup";
-import { Landscape } from "../components/Landscape";
+import { type Edit, nextStep } from "../../../shared/setup";
+
 import { Avatar } from "../components/Photo";
 import { Rail, Setup, Summary } from "../features/Setup";
 import { ApiError } from "../lib/api";
@@ -33,6 +33,7 @@ import { pages, resolve } from "./routes";
 import { Status } from "./Status";
 import "./style.css";
 
+const FindTime = lazy(() => import("../features/FindTime"));
 const Social = lazy(() => import("../features/Social"));
 const Inbox = lazy(() => import("../features/Social").then((x) => ({ default: x.Inbox })));
 const Academics = lazy(() => import("../features/Academics"));
@@ -280,7 +281,10 @@ function Guest() {
           className={
             setup
               ? "panel onboarding"
-              : route.id === "social" || route.id === "calendar" || route.id === "academics"
+              : showHome ||
+                  route.id === "social" ||
+                  route.id === "calendar" ||
+                  route.id === "academics"
                 ? "panel calendar-panel"
                 : "panel standalone"
           }
@@ -314,7 +318,9 @@ function Guest() {
                 <Calendar go={go} dirty={dirty} zone={s.timezone ?? "UTC"} />
               </Suspense>
             ) : showHome ? (
-              <Home s={s} go={go} />
+              <Suspense fallback={<p role="status">Opening Find Time…</p>}>
+                <FindTime s={s} go={go} />
+              </Suspense>
             ) : route.id === "profile" ? (
               <div className="form">
                 <div className="kicker">Your profile</div>
@@ -353,47 +359,6 @@ function Guest() {
             : "Private preview · Changes reset when you reload or exit."}
         </p>
       </main>
-    </div>
-  );
-}
-function Home({ s, go }: { s: Snapshot; go: (url: string) => void }) {
-  return (
-    <div className="home">
-      <div className="banner">
-        <Landscape />
-        <span className="kicker">Your workspace</span>
-        <h1 tabIndex={-1}>Find Time</h1>
-      </div>
-      <div className="form">
-        <div className="row">
-          <Avatar id={s.avatar} />
-          <div>
-            <h2>Welcome, {s.name}</h2>
-            <p>Your setup is complete.</p>
-          </div>
-        </div>
-        <p className="subtitle">
-          Add events to your calendar to see your availability. You can also edit your profile and
-          privacy preferences.
-        </p>
-        <div className="row">
-          <button className="primary" type="button" onClick={() => go("/calendar")}>
-            <CalendarDays size={17} />
-            Open calendar
-          </button>
-          {s.school === "cegep" && (
-            <button className="outline" type="button" onClick={() => go("/academics")}>
-              Set up classes
-            </button>
-          )}
-          <button className="outline" type="button" onClick={() => go("/profile/edit")}>
-            Edit profile <ArrowRight size={17} />
-          </button>
-          <button type="button" className="outline" onClick={() => go("/settings")}>
-            Settings
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

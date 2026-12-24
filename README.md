@@ -1,5 +1,7 @@
 # YouFree 2.0
 
+[Phase 8 Find Time](docs/phase-8/README.md) compares shared fictional availability and previews unsaved plans.
+
 [Phase 7 fictional social preview](docs/phase-7/README.md) covers friends, inbox, discovery safeguards and invite-only groups.
 
 [Phase 6 CEGEP timetables](docs/phase-6/README.md) covers schools, semesters, classes and calendar integration.

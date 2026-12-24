@@ -8,6 +8,7 @@ import worker from "./index";
 import { failure, Rejection, readJson } from "./middleware/problem";
 import { timetable } from "./repositories/academic";
 import { calendar } from "./repositories/calendar";
+import { compare } from "./repositories/compare";
 import { persist, readViewer } from "./repositories/preview";
 import { social } from "./repositories/social";
 import { changeImage, cleanMedia, serveImage } from "./services/avatar";
@@ -63,6 +64,10 @@ app.all("*", async (c) => {
   }
   if (!owner) throw new Rejection("unauthenticated");
   const state = await readViewer(c.env.DB, owner);
+  if (route === "/availability/compare" && method === "POST") {
+    if (nextStep(state)) throw new Rejection("forbidden");
+    return c.json(await compare(c.env.DB, owner, req, state.version));
+  }
   if (route === "/me/social") {
     if (nextStep(state)) throw new Rejection("forbidden");
     return c.json(await social(c.env.DB, owner, req));

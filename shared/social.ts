@@ -14,6 +14,8 @@ export const cast = [
 const person = z.strictObject({ id: z.string(), name: z.string(), username: z.string() });
 const types = z.enum(["request", "accepted", "invitation", "joined", "transfer", "transferred"]);
 const card = person.extend({
+  sharesWithMe: z.boolean(),
+  sharingTo: z.boolean(),
   relation: z.enum(["none", "incoming", "outgoing", "friends"]),
   edge: z.string(),
   reason: z.string(),
@@ -68,6 +70,7 @@ const action = z.enum([
   "unblock",
   "report",
   "dismiss",
+  "share",
   "discover",
   "read",
   "readAll",
@@ -127,6 +130,7 @@ export type Demo = {
   profiles: Record<string, Eligibility>;
   edges: Record<string, Edge>;
   groups: Group[];
+  grants?: string[];
   blocks: string[];
   hidden: Record<string, number>;
   cooldown: Record<string, number>;
@@ -212,6 +216,7 @@ export function demo(): Demo {
     revision: 0,
     actor: "p1",
     profiles,
+    grants: ["p2:p1"],
     blocks: [],
     reports: [],
     hidden: {},
@@ -286,6 +291,8 @@ export function project(s: Demo, now: number): SocialView {
   const visible = cast.filter((p) => allowed(s, a, p.id));
   const cards = visible.map((p) => ({
     ...p,
+    sharesWithMe: granted(s, p.id, a),
+    sharingTo: granted(s, a, p.id),
     relation: relation(s, p.id),
     edge: s.edges[pair(a, p.id)]?.id ?? "",
     reason: "",
@@ -489,6 +496,12 @@ export function applySocial(old: Demo, input: z.infer<typeof envelope>, now: num
             allowed(s, a, person.id),
         )?.username ?? "";
       break;
+    case "share": {
+      assert(friends(s, a, b) && typeof c.enabled === "boolean");
+      s.grants = (s.grants ?? []).filter((k) => k !== direct(a, b));
+      if (c.enabled) s.grants.push(direct(a, b));
+      break;
+    }
     case "discover":
       assert(typeof c.enabled === "boolean");
       s.profiles[a].discovery = c.enabled;
@@ -573,8 +586,15 @@ export function applySocial(old: Demo, input: z.infer<typeof envelope>, now: num
   }
   s.inbox = s.inbox.filter((n) => live(s, n, now));
   s.reports = [...new Set(s.reports)].slice(-60);
+  s.grants = s.grants?.filter((k) => {
+    const [from, to] = k.split(":");
+    return friends(s, from, to);
+  });
   s.revision++;
   return s;
+}
+export function granted(s: Demo, from: string, to: string) {
+  return friends(s, from, to) && !!s.grants?.includes(direct(from, to));
 }
 export function selectable(s: Demo, group: string, grants: ReadonlySet<string>) {
   const g = s.groups.find((x) => x.id === group);

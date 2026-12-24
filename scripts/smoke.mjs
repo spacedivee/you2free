@@ -29,6 +29,8 @@ for (const path of [
   "/api/v1/preview/me/calendar",
   "/api/v1/preview/me/academic",
   "/api/v1/preview/me/social",
+  "/api/v1/preview/availability/compare",
+  "/api/v1/availability/compare",
   "/api/v1/me/notifications",
   "/api/v1/me/friends",
   "/api/v1/me/groups",

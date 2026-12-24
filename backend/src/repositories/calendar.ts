@@ -6,28 +6,30 @@ import {
   range,
   resolveCalendar,
   update,
+  type WindowRange,
 } from "../../../shared/calendar";
 import { Rejection, readJson } from "../middleware/problem";
+export async function calendarRange(db: D1Database, owner: string, r: WindowRange) {
+  const [rev, rows, terms] = await db.batch<{ revision: number; payload: string }>([
+    db.prepare("SELECT revision FROM preview_revision WHERE owner=?").bind(owner),
+    db
+      .prepare(
+        "SELECT payload FROM preview_event WHERE owner=? AND payload IS NOT NULL AND last_day>=? AND first_day<? LIMIT 251",
+      )
+      .bind(owner, add(r.start, -3), add(r.end, 3)),
+    db.prepare("SELECT payload FROM preview_academic WHERE owner=?").bind(owner),
+  ]);
+  if (rows.results.length > 250) throw new Rejection("too_large");
+  const records = rows.results.map((x) => JSON.parse(String(x.payload)) as RecordItem);
+  if (terms.results[0])
+    records.push(...projectAcademic(academic.parse(JSON.parse(terms.results[0].payload)), r));
+  const result = resolveCalendar(records, r, Number(rev.results[0]?.revision ?? 0));
+  if (JSON.stringify(result).length > 1500000) throw new Rejection("too_large");
+  return result;
+}
 export async function calendar(db: D1Database, owner: string, req: Request) {
-  if (req.method === "GET") {
-    const r = range.parse(Object.fromEntries(new URL(req.url).searchParams));
-    const [rev, rows, terms] = await db.batch<{ revision: number; payload: string }>([
-      db.prepare("SELECT revision FROM preview_revision WHERE owner=?").bind(owner),
-      db
-        .prepare(
-          "SELECT payload FROM preview_event WHERE owner=? AND payload IS NOT NULL AND last_day>=? AND first_day<? LIMIT 251",
-        )
-        .bind(owner, add(r.start, -3), add(r.end, 3)),
-      db.prepare("SELECT payload FROM preview_academic WHERE owner=?").bind(owner),
-    ]);
-    if (rows.results.length > 250) throw new Rejection("too_large");
-    const records = rows.results.map((x) => JSON.parse(String(x.payload)) as RecordItem);
-    if (terms.results[0])
-      records.push(...projectAcademic(academic.parse(JSON.parse(terms.results[0].payload)), r));
-    const result = resolveCalendar(records, r, Number(rev.results[0]?.revision ?? 0));
-    if (JSON.stringify(result).length > 1500000) throw new Rejection("too_large");
-    return result;
-  }
+  if (req.method === "GET")
+    return calendarRange(db, owner, range.parse(Object.fromEntries(new URL(req.url).searchParams)));
   if (req.method !== "POST") throw new Rejection("method_not_allowed");
   const c = change.parse(await readJson(req, 16384));
   const row = await db

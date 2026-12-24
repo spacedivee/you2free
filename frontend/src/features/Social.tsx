@@ -88,6 +88,26 @@ function PersonRow({ p, run, source }: { p: Card; run: Run; source?: Command["so
     <article className="person-row">
       <Identity p={p} reason={p.reason} />
       <div className="social-actions">
+        {p.relation === "friends" && (
+          <button
+            type="button"
+            className="text"
+            aria-pressed={p.sharingTo}
+            onClick={() => {
+              if (
+                p.sharingTo ||
+                confirm(
+                  "Share this fictional profile’s exact free and busy times with " +
+                    p.name +
+                    "? Your personal calendar stays private.",
+                )
+              )
+                run({ action: "share", who: p.id, enabled: !p.sharingTo });
+            }}
+          >
+            {p.sharingTo ? "Stop demo sharing" : "Share demo availability"}
+          </button>
+        )}
         {p.relation === "friends" ? (
           <button
             className="outline"
