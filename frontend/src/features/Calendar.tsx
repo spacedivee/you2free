@@ -16,6 +16,7 @@ import {
 import { useOnline } from "../lib/cache";
 import { local } from "../lib/preview";
 import { loadCalendar } from "../lib/schedule";
+import { ClassOccurrence } from "./ClassOccurrence";
 import { Editor, type Selection } from "./Editor";
 import "./calendar.css";
 
@@ -46,10 +47,30 @@ function lanes(slots: Slot[]) {
   }
   return rows;
 }
-export default function Calendar({ zone, dirty }: { zone: string; dirty: { current: boolean } }) {
+export default function Calendar({
+  zone,
+  dirty,
+  go,
+}: {
+  go: (path: string) => void;
+  zone: string;
+  dirty: { current: boolean };
+}) {
   const now = today(zone);
-  const [selected, select] = useState(now);
-  const [view, setView] = useState<View>(() => (window.innerWidth < 740 ? "Agenda" : "Month"));
+  const requested = new URLSearchParams(location.search).get("date");
+  const firstDay =
+    requested &&
+    /^\d{4}-\d{2}-\d{2}$/.test(requested) &&
+    requested >= "1901" &&
+    requested < "2200" &&
+    !Number.isNaN(Date.parse(requested)) &&
+    new Date(requested).toISOString().startsWith(requested)
+      ? requested
+      : now;
+  const [selected, select] = useState(firstDay);
+  const [view, setView] = useState<View>(() =>
+    window.innerWidth < 740 ? "Agenda" : requested ? "Week" : "Month",
+  );
   const [filter, show] = useState("");
   const [editing, edit] = useState<Selection>();
   const client = useQueryClient();
@@ -107,12 +128,19 @@ export default function Calendar({ zone, dirty }: { zone: string; dirty: { curre
           type="button"
           key={token(s)}
           title={name}
-          aria-label={name}
+          aria-label={
+            s.id.startsWith("class:") ? name + " · " + s.item.notes + " " + s.item.location : name
+          }
           data-group={s.item.category.split(".")[0]}
           className="event-chip"
           onClick={() => open(s)}
         >
           <span>{hours}</span> <strong>{s.item.title}</strong>
+          {s.id.startsWith("class:") && (
+            <small>
+              {s.item.notes} · {s.item.location}
+            </small>
+          )}
           {!compact && (
             <small>
               {categoryName(s.item.category)} · {s.item.status}
@@ -213,7 +241,9 @@ export default function Calendar({ zone, dirty }: { zone: string; dirty: { curre
       </div>
     );
   }
-  const exceptions = data?.records.filter((x) => Object.keys(x.exceptions).length) ?? [];
+  const exceptions =
+    data?.records.filter((x) => !x.id.startsWith("class:") && Object.keys(x.exceptions).length) ??
+    [];
   return (
     <div className="calendar">
       <div className="cal-flex">
@@ -337,30 +367,42 @@ export default function Calendar({ zone, dirty }: { zone: string; dirty: { curre
           )}
         </>
       )}
-      {editing && (
-        <Editor
-          selection={editing}
-          changed={dirty}
-          zone={zone}
-          close={(d) => {
-            edit(undefined);
-            dirty.current = false;
-            requestAnimationFrame(() => {
-              if (document.activeElement === document.body)
-                document.querySelector<HTMLElement>(".calendar h1")?.focus({ preventScroll: true });
-            });
-            if (d) {
-              select(d);
-              show("");
-              client.invalidateQueries({ queryKey: ["calendar"] });
-              if (local) {
-                const ch = new BroadcastChannel("yf-calendar");
-                ch.postMessage("refresh");
-                ch.close();
-              }
-            }
-          }}
+      {editing?.slot && editing.record?.id.startsWith("class:") ? (
+        <ClassOccurrence
+          slot={editing.slot}
+          version={editing.record.version}
+          go={go}
+          close={() => edit(undefined)}
+          dirty={dirty}
         />
+      ) : (
+        editing && (
+          <Editor
+            selection={editing}
+            changed={dirty}
+            zone={zone}
+            close={(d) => {
+              edit(undefined);
+              dirty.current = false;
+              requestAnimationFrame(() => {
+                if (document.activeElement === document.body)
+                  document
+                    .querySelector<HTMLElement>(".calendar h1")
+                    ?.focus({ preventScroll: true });
+              });
+              if (d) {
+                select(d);
+                show("");
+                client.invalidateQueries({ queryKey: ["calendar"] });
+                if (local) {
+                  const ch = new BroadcastChannel("yf-calendar");
+                  ch.postMessage("refresh");
+                  ch.close();
+                }
+              }
+            }}
+          />
+        )
       )}
     </div>
   );

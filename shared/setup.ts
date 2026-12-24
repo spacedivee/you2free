@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { campus } from "./catalog";
 export const steps = ["profile", "academics", "privacy", "preferences", "review"] as const;
 export type Step = (typeof steps)[number];
 export const labels = {
@@ -18,6 +19,10 @@ const bio = z
   .string()
   .trim()
   .refine((s) => Array.from(s).length <= 250);
+const site = z
+  .string()
+  .refine((id) => !!campus(id))
+  .nullable();
 const school = z.enum(["cegep", "none"]);
 const privacy = { visible: z.boolean(), sharing: z.boolean(), discovery: z.boolean() };
 const timezone = z
@@ -36,7 +41,9 @@ const timezone = z
   });
 export const edit = z.discriminatedUnion("step", [
   z.strictObject({ step: z.literal("profile"), version, name, bio }),
-  z.strictObject({ step: z.literal("academics"), version, school }),
+  z
+    .strictObject({ step: z.literal("academics"), version, school, campus: site })
+    .refine((s) => s.school === "cegep" || !s.campus),
   z.strictObject({ step: z.literal("privacy"), version, ...privacy }),
   z.strictObject({ step: z.literal("preferences"), version, timezone, notifications: z.boolean() }),
   z.strictObject({
@@ -54,6 +61,7 @@ export const snapshot = z.strictObject({
   profileVersion: version,
   version,
   school: school.nullable(),
+  campus: site,
   visible: z.boolean().nullable(),
   sharing: z.boolean().nullable(),
   discovery: z.boolean().nullable(),
@@ -70,6 +78,7 @@ export const blank = (): Snapshot => ({
   profileVersion: 1,
   version: 1,
   school: null,
+  campus: null,
   visible: null,
   sharing: null,
   discovery: null,

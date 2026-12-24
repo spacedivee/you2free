@@ -4,5 +4,6 @@
   "database/test-only/0002_operations.sql": "961866bb1bd9b9b83f2e06e5e4f59f7363e38991eef13f1b8a51d46c31f7e0c6",
   "database/test-only/0003_safety.sql": "104cb3e4249c8f8c58eed92978105014945ab3934da513fb96e6b957c17a19b9",
   "database/preview/0001_preview.sql": "d966e64327432b752f5d0117cbad36429d62ed279918e5a6d5a912a69dbed9cb",
-  "database/preview/0002_calendar.sql": "65f5f123dcebc63b35c119d61b747933a4eefedc9efbc42426407cf9425cfebe"
+  "database/preview/0002_calendar.sql": "65f5f123dcebc63b35c119d61b747933a4eefedc9efbc42426407cf9425cfebe",
+  "database/preview/0003_academic.sql": "34da568afe554af0bb3be807bb052982e1fcae4ab27898071345657819b4f2b2"
 }

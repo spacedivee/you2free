@@ -2,11 +2,11 @@ import { allowed, nextStep, type Snapshot, type Step, steps } from "../../../sha
 export const pages = [
   { id: "home", path: "/", title: "Find Time" },
   { id: "calendar", path: "/calendar", title: "Calendar" },
+  { id: "academics", path: "/academics", title: "Classes" },
   { id: "profile", path: "/profile", title: "Profile" },
   { id: "settings", path: "/settings", title: "Settings" },
 ] as const;
 const disabled = [
-  "/academics",
   "/friends",
   "/groups",
   "/classmates",

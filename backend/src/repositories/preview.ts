@@ -3,7 +3,7 @@ import { Rejection } from "../middleware/problem";
 export async function readViewer(db: D1Database, id: string): Promise<Snapshot> {
   const row = await db
     .prepare(
-      `SELECT name,bio,profile_version AS profileVersion,avatar,school,visible,sharing,discovery,timezone,notifications,version,requirements,completed FROM preview_viewer WHERE id=? AND expires>?`,
+      `SELECT name,bio,profile_version AS profileVersion,avatar,school,(SELECT campus FROM preview_campus WHERE owner=preview_viewer.id) AS campus,visible,sharing,discovery,timezone,notifications,version,requirements,completed FROM preview_viewer WHERE id=? AND expires>?`,
     )
     .bind(id, Date.now())
     .first();
@@ -57,7 +57,19 @@ export async function persist(db: D1Database, id: string, c: Edit) {
         )
         .bind(now, now, id, now, c.version, c.profileVersion, c.requirements);
   }
-  const result = await stmt.run();
+  const result =
+    c.step === "academics"
+      ? (
+          await db.batch([
+            stmt,
+            db
+              .prepare(
+                "INSERT INTO preview_campus(owner,campus) SELECT ?,? WHERE changes()=1 ON CONFLICT(owner) DO UPDATE SET campus=excluded.campus",
+              )
+              .bind(id, c.campus),
+          ])
+        )[0]
+      : await stmt.run();
   const current = await readViewer(db, id);
   if (!result.meta.changes && !(c.step === "review" && !nextStep(current)))
     throw new Rejection("stale");

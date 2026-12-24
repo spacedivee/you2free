@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { projectAcademic } from "../../../shared/academic";
 import {
   add,
   type Change,
@@ -7,19 +8,21 @@ import {
   update,
   type WindowRange,
 } from "../../../shared/calendar";
+import { memoryAcademic } from "./academic";
 import { request } from "./api";
 import { guestEvents, local } from "./preview";
 
+const sourceId = z.union([z.uuid(), z.string().regex(/^class:[a-f0-9-]{36}$/)]);
 const path = "preview/me/calendar";
 const span = z.object({ start: z.number(), end: z.number() });
 const schedule = z.object({
   revision: z.int(),
   warnings: z.array(z.string()),
   availability: z.array(span.extend({ status: event.shape.status })).nullable(),
-  slots: z.array(span.extend({ id: z.uuid(), key: z.iso.date(), item: event })),
+  slots: z.array(span.extend({ id: sourceId, key: z.iso.date(), item: event })),
   records: z.array(
     z.object({
-      id: z.uuid(),
+      id: sourceId,
       version: z.int(),
       base: event,
       exceptions: z.record(z.iso.date(), event.partial().nullable()),
@@ -32,14 +35,16 @@ export async function loadCalendar(r: WindowRange, signal: AbortSignal) {
   const lower = add(r.start, -3),
     upper = add(r.end, 3);
   return resolveCalendar(
-    [...guestEvents.values()].filter(
-      ({ base, exceptions }) =>
-        !!base.rule ||
-        Object.keys(exceptions).length > 0 ||
-        (base.start < upper && base.end >= lower),
-    ),
+    [...guestEvents.values()]
+      .filter(
+        ({ base, exceptions }) =>
+          !!base.rule ||
+          Object.keys(exceptions).length > 0 ||
+          (base.start < upper && base.end >= lower),
+      )
+      .concat(projectAcademic(memoryAcademic(), r)),
     r,
-    revision,
+    revision + memoryAcademic().version,
   );
 }
 export async function commitCalendar(c: Change) {

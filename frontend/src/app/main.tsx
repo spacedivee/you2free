@@ -3,6 +3,7 @@ import {
   ArrowRight,
   CalendarDays,
   Clock3,
+  GraduationCap,
   LogOut,
   RotateCcw,
   Settings,
@@ -31,6 +32,7 @@ import { pages, resolve } from "./routes";
 import { Status } from "./Status";
 import "./style.css";
 
+const Academics = lazy(() => import("../features/Academics"));
 const Calendar = lazy(() => import("../features/Calendar"));
 const client = createCache();
 const key = ["preview", "self"] as const;
@@ -119,7 +121,7 @@ function Guest() {
     if (!discard()) return;
     dirty.current = false;
     history[replace ? "replaceState" : "pushState"](null, "", url);
-    setPath(url);
+    setPath(location.pathname);
   }
   useEffect(() => {
     if (!target || closed) return;
@@ -235,7 +237,7 @@ function Guest() {
         {!setup && !nextStep(s) && (
           <nav aria-label="Main">
             {pages.map(({ path: url, title, id }, index) => {
-              const Icon = [Clock3, CalendarDays, UserRound, Settings][index];
+              const Icon = [Clock3, CalendarDays, GraduationCap, UserRound, Settings][index];
               return (
                 <a
                   key={id}
@@ -270,7 +272,7 @@ function Guest() {
           className={
             setup
               ? "panel onboarding"
-              : route.id === "calendar"
+              : route.id === "calendar" || route.id === "academics"
                 ? "panel calendar-panel"
                 : "panel standalone"
           }
@@ -291,9 +293,13 @@ function Guest() {
                 image={(file, version) => mutation.mutateAsync({ file, version })}
                 refresh={refresh}
               />
+            ) : route.id === "academics" ? (
+              <Suspense fallback={<p role="status">Opening classes…</p>}>
+                <Academics dirty={dirty} initial={s.campus} go={go} />
+              </Suspense>
             ) : route.id === "calendar" ? (
               <Suspense fallback={<p role="status">Opening calendar…</p>}>
-                <Calendar dirty={dirty} zone={s.timezone ?? "UTC"} />
+                <Calendar go={go} dirty={dirty} zone={s.timezone ?? "UTC"} />
               </Suspense>
             ) : showHome ? (
               <Home s={s} go={go} />
@@ -363,6 +369,11 @@ function Home({ s, go }: { s: Snapshot; go: (url: string) => void }) {
             <CalendarDays size={17} />
             Open calendar
           </button>
+          {s.school === "cegep" && (
+            <button className="outline" type="button" onClick={() => go("/academics")}>
+              Set up classes
+            </button>
+          )}
           <button className="outline" type="button" onClick={() => go("/profile/edit")}>
             Edit profile <ArrowRight size={17} />
           </button>

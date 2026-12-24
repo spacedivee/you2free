@@ -5,6 +5,7 @@ export const local = location.hostname === "127.0.0.1";
 const headers = { "X-YouFree-Preview": "local" };
 const path = "preview/";
 export const guestEvents = new Map<string, import("../../../shared/calendar").RecordItem>();
+export const guestAcademic: { value?: import("../../../shared/academic").Academic } = {};
 let memory = blank();
 let photo = "";
 export const avatarUrl = (id: string) => (local ? "/api/v1/preview/avatars/" + id : photo);
@@ -63,5 +64,6 @@ export async function exitPreview() {
   if (photo) URL.revokeObjectURL(photo);
   photo = "";
   guestEvents.clear();
+  guestAcademic.value = undefined;
   memory = blank();
 }

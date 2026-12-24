@@ -6,6 +6,7 @@ import { z } from "zod";
 import { edit, nextStep } from "../../shared/setup";
 import worker from "./index";
 import { failure, Rejection, readJson } from "./middleware/problem";
+import { timetable } from "./repositories/academic";
 import { calendar } from "./repositories/calendar";
 import { persist, readViewer } from "./repositories/preview";
 import { changeImage, cleanMedia, serveImage } from "./services/avatar";
@@ -61,6 +62,10 @@ app.all("*", async (c) => {
   }
   if (!owner) throw new Rejection("unauthenticated");
   const state = await readViewer(c.env.DB, owner);
+  if (route === "/me/academic") {
+    if (nextStep(state)) throw new Rejection("forbidden");
+    return c.json(await timetable(c.env.DB, owner, req));
+  }
   if (route === "/me/calendar") {
     if (nextStep(state)) throw new Rejection("forbidden");
     return c.json(await calendar(c.env.DB, owner, req));

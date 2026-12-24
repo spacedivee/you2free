@@ -72,10 +72,13 @@ export function Rail({ step, go }: { step: Step; go: Go }) {
     </aside>
   );
 }
+
+import { campus } from "../../../shared/catalog";
+import { School } from "../components/School";
 export function Summary({ s, go, review = false }: { s: Snapshot; go: Go; review?: boolean }) {
   const values: Record<Step, string> = {
     profile: s.name,
-    academics: student(s),
+    academics: s.campus ? (campus(s.campus)?.display ?? student(s)) : student(s),
     privacy: questions.map(([k, t]) => t + " · " + yn(s[k])).join("\n"),
     preferences: s.timezone + "\nIn-app alerts · " + yn(s.notifications),
     review: "",
@@ -181,7 +184,7 @@ export function Setup({ step, state, go, editing, commit, image, dirty, refresh 
       step === "profile"
         ? { step, version: pictureVersion.current, name: draft.name, bio: draft.bio }
         : step === "academics"
-          ? { step, version: draft.version, school: draft.school }
+          ? { step, version: draft.version, school: draft.school, campus: draft.campus }
           : step === "privacy"
             ? {
                 step,
@@ -290,7 +293,7 @@ export function Setup({ step, state, go, editing, commit, image, dirty, refresh 
                   {i === 0 ? "I’m a CEGEP student" : "I’m not a CEGEP student"}
                   <small>
                     {i === 0
-                      ? "School and class setup will be available later."
+                      ? "Choose a school now or set up your timetable later."
                       : "Skip academic setup."}
                   </small>
                 </span>
@@ -299,10 +302,16 @@ export function Setup({ step, state, go, editing, commit, image, dirty, refresh 
                   required
                   name="student"
                   checked={draft.school === v}
-                  onChange={() => update({ school: v })}
+                  onChange={() => update({ school: v, campus: null })}
                 />
               </label>
             ))}
+            {draft.school === "cegep" && (
+              <>
+                <School value={draft.campus} choose={(v) => update({ campus: v })} />
+                {editing && <small>Changing schools won’t change existing semesters.</small>}
+              </>
+            )}
           </>
         )}
         {step === "privacy" && (
