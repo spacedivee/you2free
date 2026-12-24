@@ -16,10 +16,12 @@ function visit(file, stack = []) {
       if (
         ![
           "@tanstack/react-query",
+          "lucide-react",
           "tailwindcss",
           "react",
           "react-dom/client",
           "hono",
+          "hono/cookie",
           "zod",
         ].includes(source)
       )

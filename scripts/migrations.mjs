@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 
 const manifest = JSON.parse(readFileSync("database/manifest.json", "utf8"));
 const actual = {};
-for (const dir of ["database/migrations", "database/test-only"]) {
+for (const dir of ["database/migrations", "database/test-only", "database/preview"]) {
   const files = readdirSync(dir).sort();
   assert.ok(files.length);
   for (const [i, file] of files.entries()) {

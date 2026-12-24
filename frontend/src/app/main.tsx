@@ -1,121 +1,349 @@
-import { QueryClientProvider, useIsFetching, useQuery } from "@tanstack/react-query";
+import { QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  ArrowRight,
+  Clock3,
+  LogOut,
+  RotateCcw,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
+import { Component, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { probes } from "../lib/api";
-import { createCache, keys, useOnline } from "../lib/cache";
+import { type Edit, nextStep, type Snapshot } from "../../../shared/setup";
+import { Landscape } from "../components/Landscape";
+import { Avatar } from "../components/Photo";
+import { Rail, Setup, Summary } from "../features/Setup";
+import { ApiError } from "../lib/api";
+import { createCache } from "../lib/cache";
+import { changePhoto, exitPreview, local, read, save, start } from "../lib/preview";
+import { pages, resolve } from "./routes";
+import { Status } from "./Status";
 import "./style.css";
 
 const client = createCache();
-function App() {
-  const health = useQuery({
-    queryKey: keys.status("health"),
-    queryFn: ({ signal }) => probes.health(signal),
-  });
-  const ready = useQuery({
-    queryKey: keys.status("ready"),
-    queryFn: ({ signal }) => probes.ready(signal),
-  });
-  const pending = useIsFetching() > 0;
-  const offline = !useOnline() || health.isPaused || ready.isPaused;
-  const result = [health.isSuccess, ready.isSuccess];
-  const ok = result.every(Boolean);
-  const initial = health.isPending || ready.isPending;
+const key = ["preview", "self"] as const;
+const status = location.pathname === "/status" || location.pathname === "/status/details";
+function Logo() {
   return (
-    <div className="mx-auto flex min-h-svh max-w-5xl flex-col px-6">
-      <header className="flex items-center justify-between py-8">
-        <div className="flex items-center gap-2 text-2xl font-bold tracking-tighter">
-          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34">
-            <rect width="34" height="34" rx="11" fill="#214e40" />
-            <path
-              d="M9 12l8 8 8-8M17 20v5"
-              fill="none"
-              stroke="#faffbf"
-              strokeLinecap="round"
-              strokeWidth="4"
-            />
-          </svg>
-          YouFree
+    <span className="brand">
+      <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="13" fill="currentColor" />
+        <path
+          d="M10 12Q20 15 20 29Q20 15 30 12"
+          fill="none"
+          stroke="#fff"
+          strokeWidth="4.7"
+          strokeLinecap="round"
+        />
+        <circle cx="20" cy="10" r="3.2" fill="#cded95" />
+      </svg>
+      YouFree
+    </span>
+  );
+}
+function Notice({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <main className="notice">
+      <Logo />
+      <h1 tabIndex={-1}>{title}</h1>
+      {children}
+    </main>
+  );
+}
+class Boundary extends Component<{ children: ReactNode }, { error: boolean }> {
+  state = { error: false };
+  static getDerivedStateFromError() {
+    return { error: true };
+  }
+  render() {
+    return this.state.error ? (
+      <Notice title="This page couldn’t load">
+        <button type="button" className="primary" onClick={() => location.reload()}>
+          Reload page
+        </button>
+      </Notice>
+    ) : (
+      this.props.children
+    );
+  }
+}
+function Guest() {
+  const [path, setPath] = useState(location.pathname);
+  const [closed, close] = useState(path === "/exit");
+  const [message, notify] = useState("");
+  const dirty = useRef(false);
+  const begun = useRef(false);
+  const session = useQuery({
+    queryKey: key,
+    queryFn: async ({ signal }) => {
+      const result = await (begun.current ? read : start)(signal);
+      begun.current = true;
+      return result;
+    },
+    enabled: !closed,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const mutation = useMutation({
+    mutationFn: async (action: Edit | { file: Blob | null; version: number }) =>
+      "file" in action ? changePhoto(action.file, action.version) : save(action),
+    onSuccess: (data) => {
+      if (begun.current) client.setQueryData(key, data);
+    },
+  });
+  const expired = [session.error, mutation.error].some(
+    (e) => e instanceof ApiError && e.status === 401,
+  );
+  const s = session.data;
+  const route = s ? resolve(path, s) : null;
+  const target = route?.path;
+  const discard = useCallback(
+    () => !dirty.current || window.confirm("Discard your unsaved changes?"),
+    [],
+  );
+  function go(url: string, replace = false) {
+    if (mutation.isPending && dirty.current) return;
+    if (!discard()) return;
+    dirty.current = false;
+    history[replace ? "replaceState" : "pushState"](null, "", url);
+    setPath(url);
+  }
+  useEffect(() => {
+    if (!target || closed) return;
+    if (location.pathname !== target) {
+      history.replaceState(null, "", target);
+      setPath(target);
+    }
+    document.title = (route?.title ?? "Preview") + " · YouFree";
+    window.scrollTo(0, 0);
+    document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+  }, [target, closed, route?.title]);
+  useEffect(() => {
+    const channel = local ? new BroadcastChannel("youfree-local-exit") : null;
+    if (channel)
+      channel.onmessage = () => {
+        begun.current = false;
+        dirty.current = false;
+        close(true);
+        client.clear();
+      };
+    const pop = () => {
+      if (!discard()) {
+        history.pushState(null, "", path);
+        return;
+      }
+      dirty.current = false;
+      setPath(location.pathname);
+    };
+    const unload = (e: BeforeUnloadEvent) => {
+      if (dirty.current) e.preventDefault();
+    };
+    const restore = (e: PageTransitionEvent) => {
+      if (e.persisted) location.reload();
+    };
+    window.addEventListener("popstate", pop);
+    window.addEventListener("beforeunload", unload);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      channel?.close();
+      window.removeEventListener("popstate", pop);
+      window.removeEventListener("beforeunload", unload);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, [path, discard]);
+  useEffect(() => {
+    if (expired) {
+      begun.current = false;
+      dirty.current = false;
+      close(true);
+      client.clear();
+    }
+  }, [expired]);
+  async function leave() {
+    if (!discard() || mutation.isPending) return;
+    try {
+      await exitPreview();
+      if (local) {
+        const channel = new BroadcastChannel("youfree-local-exit");
+        channel.postMessage("exit");
+        channel.close();
+      }
+      begun.current = false;
+      dirty.current = false;
+      close(true);
+      client.clear();
+      history.replaceState(null, "", "/exit");
+    } catch {
+      notify("Couldn’t close the preview. Please retry.");
+    }
+  }
+  if (closed || expired)
+    return (
+      <Notice title="Preview ended">
+        <p>Your guest workspace is closed.</p>
+        <a className="primary" href="/">
+          Start a new preview <ArrowRight size={18} />
+        </a>
+      </Notice>
+    );
+  if (session.isError)
+    return (
+      <Notice title="Unable to open preview">
+        <button type="button" className="primary" onClick={() => session.refetch()}>
+          Retry
+        </button>
+      </Notice>
+    );
+  if (!s || !route)
+    return (
+      <div className="notice" role="status">
+        <Logo />
+        Opening your workspace…
+      </div>
+    );
+  const setup = route.id === "setup";
+  const refresh = async () => {
+    const result = await read(new AbortController().signal);
+    client.setQueryData(key, result);
+    return result;
+  };
+  const showHome = route.id === "home";
+  const editPage = route.id === "edit";
+  return (
+    <div className="workspace">
+      <a href="#content" className="skip">
+        Skip to content
+      </a>
+      <header className="top">
+        <div>
+          <Logo />
+          <span className="badge">Guest preview</span>
         </div>
-        <span className="rounded-full border border-stone-300 px-3 py-1 text-xs font-semibold tracking-wide">
-          Development
-        </span>
+        {!setup && !nextStep(s) && (
+          <nav aria-label="Main">
+            {pages.map(({ path: url, title, id }, index) => {
+              const Icon = [Clock3, UserRound, Settings][index];
+              return (
+                <a
+                  key={id}
+                  href={url}
+                  aria-current={
+                    route.id === id ||
+                    (route.id === "edit" &&
+                      id === (route.step === "profile" ? "profile" : "settings"))
+                      ? "page"
+                      : undefined
+                  }
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go(url);
+                  }}
+                >
+                  <Icon size={17} />
+                  {title}
+                </a>
+              );
+            })}
+          </nav>
+        )}
+        <button type="button" className="bare exit" disabled={mutation.isPending} onClick={leave}>
+          <LogOut size={17} />
+          Exit preview
+        </button>
       </header>
-      <main className="mx-auto my-auto w-full max-w-lg overflow-hidden rounded-[28px] border border-black/10 bg-white shadow-xl shadow-emerald-950/5">
-        <svg className="w-full" viewBox="0 0 512 156" aria-hidden="true">
-          <rect width="512" height="156" fill="#e1efec" />
-          <circle cx="326" cy="83" r="47" fill="#ffbb64" />
-          <path fill="#abcbb0" d="M0 83Q108 43 246 100T512 77V156H0Z" />
-          <path fill="#72ab8d" d="M0 126C180 73 238 148 366 88Q448 49 512 61V156H0Z" />
-          <path fill="#427e69" d="M0 67C183 82 210 150 375 122L512 156H0Z" />
-          <path fill="#215847" d="M169 156Q286 138 512 89V156Z" />
-          <path
-            d="M166 47q7-2 12 5 2-9 10-10m15 22q5-2 8 3 2-6 7-7"
-            stroke="#224e43"
-            strokeWidth="2"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </svg>
-        <section className="p-6 sm:p-9">
-          <div role="status">
-            <h1 className="text-3xl font-semibold tracking-tight">
-              {offline
-                ? "Offline"
-                : initial
-                  ? "Checking services…"
-                  : ok
-                    ? "All systems ready"
-                    : "Connection issue"}
-            </h1>
-            <p className="mt-2 mb-6 text-sm text-stone-600">
-              {offline
-                ? "Reconnect to check services."
-                : initial
-                  ? "Waiting for a response."
-                  : ok
-                    ? pending
-                      ? "Refreshing…"
-                      : "The app can reach its API and database."
-                    : "One or more checks failed. Try again in a moment."}
-            </p>
-            {["Worker API", "Database readiness"].map((label, i) => (
-              <div
-                key={label}
-                className="flex items-center justify-between border-t border-stone-200 py-4 text-sm font-medium"
-              >
-                {label}
-                <span className={!initial && !result[i] ? "text-red-800" : "text-emerald-800"}>
-                  {offline ? "Offline" : initial ? "Checking" : result[i] ? "✓ Passed" : "Failed"}
-                </span>
+      <main id="content" className="center">
+        {message && <p role="alert">{message}</p>}
+        <section className={setup ? "panel onboarding" : "panel standalone"}>
+          {setup && <Rail step={route.step} go={go} />}
+          <Boundary key={route.path}>
+            {setup || editPage ? (
+              <Setup
+                key={route.path}
+                editing={!setup}
+                step={route.step}
+                state={s}
+                go={go}
+                dirty={(v) => {
+                  dirty.current = v;
+                }}
+                commit={(input) => mutation.mutateAsync(input)}
+                image={(file, version) => mutation.mutateAsync({ file, version })}
+                refresh={refresh}
+              />
+            ) : showHome ? (
+              <Home s={s} go={go} />
+            ) : route.id === "profile" ? (
+              <div className="form">
+                <div className="kicker">Your profile</div>
+                <Avatar id={s.avatar} />
+                <h1 tabIndex={-1}>{s.name}</h1>
+                <p className="subtitle">{s.bio || "Add a bio to introduce yourself."}</p>
+                <button type="button" className="primary" onClick={() => go("/profile/edit")}>
+                  Edit profile <ArrowRight size={17} />
+                </button>
               </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            disabled={pending || offline}
-            onClick={() => {
-              void health.refetch();
-              void ready.refetch();
-            }}
-            className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#214e40] py-3.5 text-sm font-semibold text-white hover:bg-emerald-950 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 disabled:opacity-70"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5" />
-            </svg>
-            Check again
-          </button>
+            ) : route.id === "settings" ? (
+              <div className="form">
+                <div className="kicker">Your account</div>
+                <h1 tabIndex={-1}>Settings</h1>
+                <p className="subtitle">
+                  Manage your preferences. Nothing is shared in guest preview.
+                </p>
+                <Summary s={s} go={go} />
+              </div>
+            ) : (
+              <div className="form">
+                <h1 tabIndex={-1}>{route.title}</h1>
+                <p className="subtitle">This page isn’t part of the guest preview.</p>
+                <button type="button" className="primary" onClick={() => go("/")}>
+                  <RotateCcw size={16} />
+                  Return to YouFree
+                </button>
+              </div>
+            )}
+          </Boundary>
         </section>
+        <p className="preview-note">
+          <ShieldCheck size={16} />
+          {local
+            ? "Local preview · Saved on this device for up to 24 hours."
+            : "Private preview · Changes reset when you reload or exit."}
+        </p>
       </main>
-      <footer className="py-8 text-center text-xs text-stone-600">
-        YouFree 2.0 · System status
-      </footer>
+    </div>
+  );
+}
+function Home({ s, go }: { s: Snapshot; go: (url: string) => void }) {
+  return (
+    <div className="home">
+      <div className="banner">
+        <Landscape />
+        <span className="kicker">Your workspace</span>
+        <h1 tabIndex={-1}>Find Time</h1>
+      </div>
+      <div className="form">
+        <div className="row">
+          <Avatar id={s.avatar} />
+          <div>
+            <h2>Welcome, {s.name}</h2>
+            <p>Your setup is complete.</p>
+          </div>
+        </div>
+        <p className="subtitle">
+          Schedule comparison is coming later. For now, you can edit your profile or change your
+          privacy preferences.
+        </p>
+        <div className="row">
+          <button className="primary" type="button" onClick={() => go("/profile/edit")}>
+            Edit profile <ArrowRight size={17} />
+          </button>
+          <button type="button" className="outline" onClick={() => go("/settings")}>
+            Settings
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -123,6 +351,6 @@ const root = document.getElementById("root");
 if (root)
   createRoot(root).render(
     <QueryClientProvider client={client}>
-      <App />
+      <Boundary>{status ? <Status /> : <Guest />}</Boundary>
     </QueryClientProvider>,
   );

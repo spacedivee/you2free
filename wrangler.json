@@ -4,6 +4,8 @@
   "main": "backend/src/index.ts",
   "compatibility_date": "2026-12-17",
   "workers_dev": false,
+  "r2_buckets": [{ "binding": "AVATARS", "bucket_name": "you2free-preview-local" }],
+  "images": { "binding": "IMAGES" },
   "preview_urls": false,
   "assets": {
     "directory": "./dist/client",

@@ -25,7 +25,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [[ "$BASE" =~ ^0+$ ]]; then exit 0; fi
-          git diff --exit-code --no-renames --diff-filter=MD "$BASE" HEAD -- database/migrations database/test-only
+          git diff --exit-code --no-renames --diff-filter=MD "$BASE" HEAD -- database/migrations database/test-only database/preview
       - run: npm run verify
       - run: npm ls --depth=0
   staging:

@@ -2,7 +2,11 @@ import { readdirSync, readFileSync } from "node:fs";
 
 for (const file of readdirSync("dist/client", { recursive: true })) {
   if (file === "assets") continue;
-  if (!/^(index\.html|_headers|assets[/\\]index-[\w-]+\.(js|css))$/.test(file))
+  if (
+    !/^(index\.html|_headers|assets[/\\](index-[\w-]+\.(js|css)|dm-sans-latin-wght-normal-[\w-]+\.woff2))$/.test(
+      file,
+    )
+  )
     throw Error("Unexpected public asset " + file);
   if (
     /archive[/\\]|fixture_identity|fixture_budget|fixture_case|fixture_item|X-Test-Actor|homeExportButton|homeImportButton|CLOUDFLARE_API_TOKEN|\.dev\.vars|BEGIN PRIVATE KEY/i.test(
@@ -12,7 +16,7 @@ for (const file of readdirSync("dist/client", { recursive: true })) {
     throw Error("Forbidden client content");
 }
 if (
-  /fixture_identity|fixture_budget|fixture_case|fixture_item|X-Test-Actor|fixture_owner/i.test(
+  /fixture_identity|fixture_budget|fixture_case|fixture_item|X-Test-Actor|fixture_owner|preview_viewer|preview_media/i.test(
     readFileSync("dist/worker/index.js", "utf8"),
   )
 )

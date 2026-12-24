@@ -25,6 +25,8 @@ assert.equal((await check("/api/v1/ready", 405, "POST")).headers.get("allow"), "
 await check("/assets/missing.js", 404);
 for (const path of [
   "/api/v1/fixtures",
+  "/api/v1/preview/me/onboarding",
+  "/api/v1/me/profile",
   "/api/v1/me",
   "/api/v1/auth/session",
   "/api/v1/admin/reports",

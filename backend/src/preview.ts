@@ -1,0 +1,95 @@
+// Local Wrangler entry only. Staging explicitly bundles index.ts and has no preview bindings.
+import { Hono } from "hono";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import { z } from "zod";
+import { edit, nextStep } from "../../shared/setup";
+import worker from "./index";
+import { failure, Rejection, readJson } from "./middleware/problem";
+import { persist, readViewer } from "./repositories/preview";
+import { changeImage, cleanMedia, serveImage } from "./services/avatar";
+
+const app = new Hono<{ Bindings: Env }>();
+const prefix = "/api/v1/preview";
+const cookie = "yf_preview";
+app.onError((err) =>
+  failure(
+    err instanceof Rejection ? err.code : err instanceof z.ZodError ? "invalid" : "unavailable",
+    crypto.randomUUID(),
+  ),
+);
+app.all("*", async (c) => {
+  const req = c.req.raw;
+  const url = new URL(req.url);
+  if (
+    !url.pathname.startsWith(prefix + "/") ||
+    c.env.TARGET !== "local" ||
+    url.hostname !== "127.0.0.1"
+  )
+    return worker.fetch(req, c.env, c.executionCtx);
+  const route = url.pathname.slice(prefix.length);
+  const method = req.method;
+  if (
+    method !== "GET" &&
+    (req.headers.get("origin") !== url.origin || req.headers.get("X-YouFree-Preview") !== "local")
+  )
+    throw new Rejection("forbidden");
+  c.header("Cache-Control", "no-store");
+  c.header("X-Request-Id", crypto.randomUUID());
+  let owner = getCookie(c, cookie);
+  if (route === "/start" && method === "POST") {
+    if (
+      owner &&
+      (await c.env.DB.prepare("SELECT 1 FROM preview_viewer WHERE id=? AND expires>?")
+        .bind(owner, Date.now())
+        .first())
+    )
+      return c.json(await readViewer(c.env.DB, owner));
+    owner = crypto.randomUUID();
+    await c.env.DB.prepare("INSERT INTO preview_viewer(id,expires,updated) VALUES (?,?,?)")
+      .bind(owner, Date.now() + 86400000, Date.now())
+      .run();
+    setCookie(c, cookie, owner, {
+      httpOnly: true,
+      sameSite: "Strict",
+      path: prefix,
+      maxAge: 86400,
+    });
+    c.executionCtx.waitUntil(cleanMedia(c.env));
+    return c.json(await readViewer(c.env.DB, owner));
+  }
+  if (!owner) throw new Rejection("unauthenticated");
+  const state = await readViewer(c.env.DB, owner);
+  if (route === "/exit" && method === "POST") {
+    await c.env.DB.prepare("UPDATE preview_viewer SET expires=0 WHERE id=?").bind(owner).run();
+    deleteCookie(c, cookie, { path: prefix });
+    c.executionCtx.waitUntil(cleanMedia(c.env));
+    return c.json({ closed: true });
+  }
+  if (method === "GET") {
+    if (route === "/me/onboarding") return c.json(state);
+    if (route === "/me/home" && !nextStep(state)) return c.json({ name: state.name });
+    if (route.startsWith("/avatars/"))
+      return serveImage(c.env, owner, z.uuid().parse(route.slice(9)));
+  }
+  if (route === "/me/profile/image" && ["POST", "DELETE"].includes(method)) {
+    const version = z.coerce.number().int().positive().parse(req.headers.get("If-Match"));
+    const operation = z.uuid().parse(req.headers.get("Idempotency-Key"));
+    const updated = await changeImage(c.env, owner, req, version, operation);
+    c.executionCtx.waitUntil(cleanMedia(c.env));
+    return c.json(updated);
+  }
+  if (
+    (method === "PATCH" && ["/me/profile", "/me/settings"].includes(route)) ||
+    (method === "POST" && route === "/me/onboarding/complete")
+  ) {
+    const input = edit.parse(await readJson(req));
+    if (
+      (input.step === "review") !== (method === "POST") ||
+      (input.step === "profile") !== (route === "/me/profile")
+    )
+      throw new Rejection("invalid");
+    return c.json(await persist(c.env.DB, owner, input));
+  }
+  throw new Rejection("not_found");
+});
+export default app;
