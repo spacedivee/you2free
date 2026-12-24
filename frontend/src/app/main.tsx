@@ -9,6 +9,7 @@ import {
   Settings,
   ShieldCheck,
   UserRound,
+  Users,
 } from "lucide-react";
 import {
   Component,
@@ -32,6 +33,8 @@ import { pages, resolve } from "./routes";
 import { Status } from "./Status";
 import "./style.css";
 
+const Social = lazy(() => import("../features/Social"));
+const Inbox = lazy(() => import("../features/Social").then((x) => ({ default: x.Inbox })));
 const Academics = lazy(() => import("../features/Academics"));
 const Calendar = lazy(() => import("../features/Calendar"));
 const client = createCache();
@@ -237,7 +240,7 @@ function Guest() {
         {!setup && !nextStep(s) && (
           <nav aria-label="Main">
             {pages.map(({ path: url, title, id }, index) => {
-              const Icon = [Clock3, CalendarDays, GraduationCap, UserRound, Settings][index];
+              const Icon = [Clock3, CalendarDays, GraduationCap, Users, UserRound, Settings][index];
               return (
                 <a
                   key={id}
@@ -261,6 +264,11 @@ function Guest() {
             })}
           </nav>
         )}
+        {!setup && !nextStep(s) && (
+          <Suspense fallback={null}>
+            <Inbox go={go} />
+          </Suspense>
+        )}
         <button type="button" className="bare exit" disabled={mutation.isPending} onClick={leave}>
           <LogOut size={17} />
           Exit preview
@@ -272,7 +280,7 @@ function Guest() {
           className={
             setup
               ? "panel onboarding"
-              : route.id === "calendar" || route.id === "academics"
+              : route.id === "social" || route.id === "calendar" || route.id === "academics"
                 ? "panel calendar-panel"
                 : "panel standalone"
           }
@@ -293,6 +301,10 @@ function Guest() {
                 image={(file, version) => mutation.mutateAsync({ file, version })}
                 refresh={refresh}
               />
+            ) : route.id === "social" ? (
+              <Suspense fallback={<p role="status">Loading friends…</p>}>
+                <Social path={path} go={go} />
+              </Suspense>
             ) : route.id === "academics" ? (
               <Suspense fallback={<p role="status">Opening classes…</p>}>
                 <Academics dirty={dirty} initial={s.campus} go={go} />

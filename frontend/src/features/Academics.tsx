@@ -444,7 +444,12 @@ export default function Academics({
       <div className="cal-flex">
         <div>
           <h1 tabIndex={-1}>My classes</h1>
-          <p>Private CEGEP timetable</p>
+          <p>
+            Private CEGEP timetable ·{" "}
+            <button type="button" className="text" onClick={() => go("/classmates")}>
+              Classmates demo
+            </button>
+          </p>
         </div>
         <button type="button" className="primary" onClick={create}>
           <Plus size={17} />

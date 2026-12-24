@@ -1,5 +1,7 @@
 # YouFree 2.0
 
+[Phase 7 fictional social preview](docs/phase-7/README.md) covers friends, inbox, discovery safeguards and invite-only groups.
+
 [Phase 6 CEGEP timetables](docs/phase-6/README.md) covers schools, semesters, classes and calendar integration.
 
 [Phase 5 personal calendar](docs/phase-5/README.md) covers recurring events, day availability and local persistence tests.

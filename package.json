@@ -10,7 +10,7 @@
     "bench:identity": "node scripts/identity-benchmark.mjs",
     "dev": "npm run build && npm run db:local && npm run preview",
     "preview": "wrangler dev backend/src/preview.ts --local --ip 127.0.0.1 --port 8787 --show-interactive-dev-session=false",
-    "db:local": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file database/fixtures/local.sql && wrangler d1 execute DB --local --file database/preview/0001_preview.sql && wrangler d1 execute DB --local --file database/preview/0002_calendar.sql && wrangler d1 execute DB --local --file database/preview/0003_academic.sql",
+    "db:local": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file database/fixtures/local.sql && wrangler d1 execute DB --local --file database/preview/0001_preview.sql && wrangler d1 execute DB --local --file database/preview/0002_calendar.sql && wrangler d1 execute DB --local --file database/preview/0003_academic.sql && wrangler d1 execute DB --local --file database/preview/0004_social.sql",
     "types": "wrangler types backend/bindings.d.ts --strict-vars=false",
     "typecheck": "npm run types && tsc -p frontend && tsc -p backend && tsc -p tsconfig.tools.json && tsc -p tests/fixture && tsc -p tests/fixture/tsconfig.screen.json",
     "lint": "biome check . && node scripts/boundaries.mjs && node scripts/migrations.mjs",

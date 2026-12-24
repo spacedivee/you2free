@@ -9,6 +9,7 @@ import { failure, Rejection, readJson } from "./middleware/problem";
 import { timetable } from "./repositories/academic";
 import { calendar } from "./repositories/calendar";
 import { persist, readViewer } from "./repositories/preview";
+import { social } from "./repositories/social";
 import { changeImage, cleanMedia, serveImage } from "./services/avatar";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -62,6 +63,10 @@ app.all("*", async (c) => {
   }
   if (!owner) throw new Rejection("unauthenticated");
   const state = await readViewer(c.env.DB, owner);
+  if (route === "/me/social") {
+    if (nextStep(state)) throw new Rejection("forbidden");
+    return c.json(await social(c.env.DB, owner, req));
+  }
   if (route === "/me/academic") {
     if (nextStep(state)) throw new Rejection("forbidden");
     return c.json(await timetable(c.env.DB, owner, req));
