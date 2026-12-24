@@ -1,12 +1,13 @@
 import { CalendarDays, Clock3, PenLine, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { add, inZone, type Span, today, wall } from "../../../shared/calendar";
+import { add, inZone, type Span, today } from "../../../shared/calendar";
 import { allowedHours, comparison, type Draft, type Report } from "../../../shared/planner";
 import type { Snapshot } from "../../../shared/setup";
 import type { SocialView } from "../../../shared/social";
 import { Landscape } from "../components/Landscape";
 import { compare } from "../lib/compare";
 import { useSocial } from "../lib/social";
+import { Preview } from "./EventEditor";
 import "./findTime.css";
 
 type Props = { s: Snapshot; go: (path: string) => void };
@@ -41,7 +42,12 @@ export default function FindTime({ s, go }: Props) {
         <p>Compare schedules and pick a time together.</p>
       </div>
       {d && !query.isError ? (
-        <Planner key={d.actor.id + d.revision + s.version} d={d} zone={s.timezone ?? "UTC"} />
+        <Planner
+          go={go}
+          key={d.actor.id + d.revision + s.version}
+          d={d}
+          zone={s.timezone ?? "UTC"}
+        />
       ) : (
         <p role="status">
           {query.isError ? "Couldn’t load your demo. Reload to try again." : "Loading friends…"}
@@ -65,7 +71,7 @@ export default function FindTime({ s, go }: Props) {
   );
 }
 
-function Planner({ d, zone }: { d: SocialView; zone: string }) {
+function Planner({ d, zone, go }: { d: SocialView; zone: string; go: Props["go"] }) {
   const friends = d.friends.filter((f) => f.sharesWithMe);
   const [ids, setIds] = useState<string[]>([]);
   const [group, setGroup] = useState("");
@@ -362,88 +368,14 @@ function Planner({ d, zone }: { d: SocialView; zone: string }) {
           </>
         )}
       </section>
-      {draft && <Preview initial={draft} friends={friends} close={() => setDraft(undefined)} />}
-    </div>
-  );
-}
-
-function Preview({
-  initial,
-  friends,
-  close,
-}: {
-  initial: Draft;
-  friends: SocialView["friends"];
-  close: () => void;
-}) {
-  const [item, set] = useState(initial);
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-  return (
-    <dialog ref={dialog} aria-labelledby="draftHeading" onCancel={close}>
-      <h2 id="draftHeading">Unsaved draft</h2>
-      <p>Planning preview only. Nothing will be saved or sent.</p>
-      <label>
-        Title
-        <input value={item.title} onChange={(e) => set({ ...item, title: e.target.value })} />
-      </label>
-      <p>
-        {item.zone} ·{" "}
-        {item.comparisonCheckedAt
-          ? "Based on an earlier check. Changes aren’t rechecked."
-          : "Manual plan"}
-      </p>
-      {(["start", "end"] as const).map((k) => {
-        const value = item[k];
-        return (
-          <label key={k}>
-            {k === "start" ? "Start" : "End"} {value !== null && inZone(value, item.zone).offset}
-            <input
-              type="datetime-local"
-              defaultValue={value === null ? "" : stamp(value, item.zone)}
-              onChange={(e) => {
-                const [d, t] = e.target.value.split("T");
-                try {
-                  set({ ...item, [k]: wall(d, t, item.zone, "ask") });
-                } catch {
-                  set({ ...item, [k]: null });
-                }
-              }}
-            />
-          </label>
-        );
-      })}
-      {(item.start === null || item.end === null || item.start >= item.end) && (
-        <p>Choose valid, unambiguous times with the end after the start.</p>
-      )}
-      <div className="findChecks">
-        {friends.map((f) => (
-          <label key={f.id}>
-            <input
-              type="checkbox"
-              checked={item.participantIds.includes(f.id)}
-              onChange={() => set({ ...item, participantIds: toggle(item.participantIds, f.id) })}
-            />
-            {f.name}
-          </label>
-        ))}
-      </div>
-      <label>
-        Place
-        <input value={item.place} onChange={(e) => set({ ...item, place: e.target.value })} />
-      </label>
-      <label>
-        Description
-        <textarea
-          value={item.description}
-          onChange={(e) => set({ ...item, description: e.target.value })}
+      {draft && (
+        <Preview
+          initial={draft}
+          d={d}
+          done={() => go("/events")}
+          close={() => setDraft(undefined)}
         />
-      </label>
-      <button type="button" className="outline" onClick={close}>
-        Discard draft
-      </button>
-    </dialog>
+      )}
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import {
   Clock3,
   GraduationCap,
   LogOut,
+  Mail,
   RotateCcw,
   Settings,
   ShieldCheck,
@@ -33,6 +34,7 @@ import { pages, resolve } from "./routes";
 import { Status } from "./Status";
 import "./style.css";
 
+const Events = lazy(() => import("../features/Events"));
 const FindTime = lazy(() => import("../features/FindTime"));
 const Social = lazy(() => import("../features/Social"));
 const Inbox = lazy(() => import("../features/Social").then((x) => ({ default: x.Inbox })));
@@ -241,7 +243,9 @@ function Guest() {
         {!setup && !nextStep(s) && (
           <nav aria-label="Main">
             {pages.map(({ path: url, title, id }, index) => {
-              const Icon = [Clock3, CalendarDays, GraduationCap, Users, UserRound, Settings][index];
+              const Icon = [Clock3, CalendarDays, GraduationCap, Mail, Users, UserRound, Settings][
+                index
+              ];
               return (
                 <a
                   key={id}
@@ -282,6 +286,7 @@ function Guest() {
             setup
               ? "panel onboarding"
               : showHome ||
+                  route.id === "events" ||
                   route.id === "social" ||
                   route.id === "calendar" ||
                   route.id === "academics"
@@ -305,6 +310,10 @@ function Guest() {
                 image={(file, version) => mutation.mutateAsync({ file, version })}
                 refresh={refresh}
               />
+            ) : route.id === "events" ? (
+              <Suspense fallback={<p role="status">Opening events…</p>}>
+                <Events zone={s.timezone ?? "UTC"} go={go} />
+              </Suspense>
             ) : route.id === "social" ? (
               <Suspense fallback={<p role="status">Loading friends…</p>}>
                 <Social path={path} go={go} />

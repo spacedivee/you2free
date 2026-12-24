@@ -1,3 +1,4 @@
+import { letters, sharedRecords } from "../../../shared/events";
 import { authorize, type Comparison, fictional, recommend, report } from "../../../shared/planner";
 import { request } from "./api";
 import { local } from "./preview";
@@ -18,7 +19,10 @@ export async function compare(q: Comparison, signal: AbortSignal) {
   return recommend(
     q,
     ids,
-    [calendar.availability, ...ids.map((id) => fictional(id, q.range))],
+    [
+      calendar.availability,
+      ...ids.map((id) => fictional(id, q.range, sharedRecords(letters(current(), id, Date.now())))),
+    ],
     Date.now(),
   );
 }

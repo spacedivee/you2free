@@ -323,7 +323,7 @@
 @media (max-width: 590px) {
   .top nav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2px;
   }
   .top nav a {

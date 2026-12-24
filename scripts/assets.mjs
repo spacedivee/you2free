@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 for (const file of readdirSync("dist/client", { recursive: true })) {
   if (file === "assets") continue;
   if (
-    !/^(index\.html|_headers|assets[/\\]((index|chevron-right|FindTime|planner|matching|Landscape|Social|social|Inbox|Calendar|Academics|academic|schedule|calendar|School|catalog|Editor|preload-helper)-[\w-]+\.(js|css)|dm-sans-latin-wght-normal-[\w-]+\.woff2))$/.test(
+    !/^(index\.html|_headers|assets[/\\]((index|plus|search|chevron-right|Events|events|findTime|EventEditor|FindTime|planner|matching|Landscape|Social|social|Inbox|Calendar|Academics|academic|schedule|calendar|School|catalog|Editor|preload-helper)-[\w-]+\.(js|css)|dm-sans-latin-wght-normal-[\w-]+\.woff2))$/.test(
       file,
     )
   )

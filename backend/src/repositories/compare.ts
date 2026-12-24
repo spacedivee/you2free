@@ -1,3 +1,4 @@
+import { letters, sharedRecords } from "../../../shared/events";
 import { authorize, comparison, fictional, recommend } from "../../../shared/planner";
 import { type Demo, demo } from "../../../shared/social";
 import { readJson } from "../middleware/problem";
@@ -13,7 +14,10 @@ export async function compare(db: D1Database, owner: string, req: Request, versi
   const ids = authorize(social, q);
   if (!ids) return recommend(q, null, [], Date.now());
   const calendar = await calendarRange(db, owner, q.range);
-  const parts = [calendar.availability, ...ids.map((id) => fictional(id, q.range))];
+  const parts = [
+    calendar.availability,
+    ...ids.map((id) => fictional(id, q.range, sharedRecords(letters(social, id, Date.now())))),
+  ];
   const result = recommend(q, ids, parts, Date.now());
   const valid = await db
     .prepare(`SELECT 1 FROM preview_viewer v

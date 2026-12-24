@@ -3,14 +3,16 @@ export const pages = [
   { id: "home", path: "/", title: "Find Time" },
   { id: "calendar", path: "/calendar", title: "Calendar" },
   { id: "academics", path: "/academics", title: "Classes" },
+  { id: "events", path: "/events", title: "Events" },
   { id: "social", title: "Friends", path: "/friends" },
   { id: "profile", path: "/profile", title: "Profile" },
   { id: "settings", path: "/settings", title: "Settings" },
 ] as const;
-const disabled = ["/events", "/invitations", "/messages", "/login", "/register"];
+const disabled = ["/messages", "/login", "/register"];
 export const setupPath = (step: Step) => "/onboarding/" + step;
 export function resolve(path: string, state: Snapshot) {
   const missing = nextStep(state);
+  if (path === "/invitations") path = "/events";
   const social = ["/requests", "/groups", "/classmates", "/suggestions", "/inbox"].includes(path);
   if (social && !missing)
     return { id: "social", title: path.slice(1, 2).toUpperCase() + path.slice(2), path } as const;

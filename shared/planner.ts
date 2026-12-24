@@ -220,7 +220,11 @@ export function recommend(
   };
 }
 // Fictional calendars use the same wall-clock resolver as the organizer.
-export function fictional(id: string, r: WindowRange) {
+export function fictional(
+  id: string,
+  r: WindowRange,
+  extra: import("./calendar").RecordItem[] = [],
+) {
   const times =
     id === "p2"
       ? [
@@ -255,5 +259,5 @@ export function fictional(id: string, r: WindowRange) {
     base.start = base.end = add(r.start, -1);
     return { id: id + i, version: 1, base, exceptions: {} };
   });
-  return resolveCalendar(records, r, 0).availability;
+  return resolveCalendar([...records, ...extra], r, 0).availability;
 }

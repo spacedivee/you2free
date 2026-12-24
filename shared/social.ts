@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type Academic, emptyAcademic } from "./academic";
+import { type Book, changeEvent, eventAction, eventNotices, letter, letters } from "./events";
 import { compatible, type Eligibility } from "./matching";
 
 // All IDs below are fictional actors, scoped to one guest's simulation.
@@ -12,7 +13,15 @@ export const cast = [
   { id: "p6", name: "Sam Silva", username: "sam.s" },
 ];
 const person = z.strictObject({ id: z.string(), name: z.string(), username: z.string() });
-const types = z.enum(["request", "accepted", "invitation", "joined", "transfer", "transferred"]);
+const types = z.enum([
+  ...eventNotices.options,
+  "request",
+  "accepted",
+  "invitation",
+  "joined",
+  "transfer",
+  "transferred",
+]);
 const card = person.extend({
   sharesWithMe: z.boolean(),
   sharingTo: z.boolean(),
@@ -23,6 +32,8 @@ const card = person.extend({
 export const viewSchema = z.strictObject({
   revision: z.int(),
   actor: person,
+  events: z.array(letter),
+  reminders: z.boolean(),
   discovery: z.boolean(),
   found: card.nullable(),
   friends: z.array(card),
@@ -59,6 +70,7 @@ export const viewSchema = z.strictObject({
 });
 export type SocialView = z.infer<typeof viewSchema>;
 const action = z.enum([
+  "event",
   "switch",
   "lookup",
   "send",
@@ -92,6 +104,7 @@ const action = z.enum([
 ]);
 export const command = z.strictObject({
   action,
+  event: eventAction.optional(),
   who: z.string().max(12).optional(),
   id: z.string().max(48).optional(),
   name: z.string().trim().max(60).optional(),
@@ -124,7 +137,7 @@ type Notice = {
   created: number;
   read: number | null;
 };
-export type Demo = {
+export type Demo = Book & {
   revision: number;
   actor: string;
   profiles: Record<string, Eligibility>;
@@ -270,6 +283,16 @@ function live(s: Demo, n: Notice, now: number) {
   const a = n.recipient,
     b = n.actor;
   if ((n.created && n.created + 30 * day <= now) || !allowed(s, a, b)) return false;
+  if (n.kind.startsWith("event")) {
+    const event = s.events?.find((x) => x.id === n.source);
+    return (
+      !!event &&
+      event.cancelled === (n.kind === "eventCancel") &&
+      event.members.some(
+        (m) => !m.revoked && ((event.host === a && b === m.id) || (event.host === b && a === m.id)),
+      )
+    );
+  }
   const e = s.edges[pair(a, b)];
   if (n.kind === "request" || n.kind === "accepted")
     return e?.id === n.source && e.accepted === (n.kind === "accepted");
@@ -348,6 +371,8 @@ export function project(s: Demo, now: number): SocialView {
     });
   return {
     revision: s.revision,
+    events: letters(s, a, now),
+    reminders: s.reminders?.[a] !== undefined,
     actor,
     discovery: s.profiles[a].discovery,
     found: cards.find((p) => p.username === s.search && !(s.cooldown[pair(a, p.id)] > now)) ?? null,
@@ -476,13 +501,26 @@ export function applySocial(old: Demo, input: z.infer<typeof envelope>, now: num
     k = pair(a, b),
     edge = s.edges[k];
   assert(s.profiles[a]?.active);
-  if (["lookup", "send", "invite", "report", "reportGroup"].includes(action)) {
+  if (["event", "lookup", "send", "invite", "report", "reportGroup"].includes(action)) {
     const bucket = a + action;
     const recent = (s.budgets[bucket] ?? []).filter((t) => t > now - 60000);
     if (recent.length >= 12) throw Error("Limited");
     s.budgets[bucket] = [...recent, now];
   }
   switch (action) {
+    case "event": {
+      assert(c.event);
+      changeEvent(
+        s,
+        a,
+        c.event,
+        now,
+        (id) => friends(s, a, id),
+        (x, y) => allowed(s, x, y) && allowed(s, y, x),
+        (id, kind, source) => notice(s, id, kind, source, now),
+      );
+      break;
+    }
     case "switch":
       assert(profile(b) && s.profiles[b].active);
       s.actor = b;
@@ -583,6 +621,16 @@ export function applySocial(old: Demo, input: z.infer<typeof envelope>, now: num
   for (const g of s.groups) {
     g.pending = g.pending.filter((x) => canInvite(s, g, x));
     if (g.offer && (!friends(s, g.owner, g.offer) || restricted(s, g, g.offer))) g.offer = "";
+  }
+  for (const e of s.events ?? []) {
+    const active = e.members.filter((m) => !m.revoked);
+    const unsafe = active.filter(
+      (m) =>
+        !allowed(s, e.host, m.id) ||
+        !allowed(s, m.id, e.host) ||
+        active.some((other) => other !== m && blocked(s, m.id, other.id)),
+    );
+    for (const m of unsafe) m.revoked = true;
   }
   s.inbox = s.inbox.filter((n) => live(s, n, now));
   s.reports = [...new Set(s.reports)].slice(-60);

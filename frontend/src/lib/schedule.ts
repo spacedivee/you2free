@@ -8,11 +8,13 @@ import {
   update,
   type WindowRange,
 } from "../../../shared/calendar";
+import { letters, sharedRecords } from "../../../shared/events";
 import { memoryAcademic } from "./academic";
 import { request } from "./api";
 import { guestEvents, local } from "./preview";
+import { current } from "./social";
 
-const sourceId = z.union([z.uuid(), z.string().regex(/^class:[a-f0-9-]{36}$/)]);
+const sourceId = z.union([z.uuid(), z.string().regex(/^(class|shared):[a-f0-9-]{36}$/)]);
 const path = "preview/me/calendar";
 const span = z.object({ start: z.number(), end: z.number() });
 const schedule = z.object({
@@ -42,7 +44,10 @@ export async function loadCalendar(r: WindowRange, signal: AbortSignal) {
           Object.keys(exceptions).length > 0 ||
           (base.start < upper && base.end >= lower),
       )
-      .concat(projectAcademic(memoryAcademic(), r)),
+      .concat(
+        projectAcademic(memoryAcademic(), r),
+        sharedRecords(letters(current(), current().actor, Date.now())),
+      ),
     r,
     revision + memoryAcademic().version,
   );

@@ -1,0 +1,87 @@
+.events {
+  padding: clamp(16px, 4vw, 42px);
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  background: #f7faf8;
+}
+.events header,
+.eventTools,
+.letterTop,
+.eventTabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.events h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin: 4px 0;
+}
+.events h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.eventTools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.eventTools select {
+  background: white;
+  border: 1px solid #bdd2c8;
+  padding: 9px;
+  border-radius: 10px;
+}
+.eventTools input {
+  accent-color: var(--accent);
+  width: 19px;
+  height: 19px;
+}
+.eventTabs {
+  justify-content: flex-start;
+  gap: 7px;
+}
+.eventTabs button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+.events article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 28px);
+  background: white;
+}
+.letterTop {
+  font-size: 0.94rem;
+  color: var(--accent);
+  border-bottom: 1px dashed #b5cfc2;
+  padding-bottom: 14px;
+}
+.letterTop strong {
+  border-radius: 14px;
+  background: #e0f2eb;
+  padding: 5px 12px;
+}
+.letterBody {
+  white-space: pre-wrap;
+}
+.events article .text {
+  justify-self: start;
+  padding-left: 0;
+}
+.events small {
+  color: var(--muted);
+}
+.events .findGrid {
+  display: block;
+}
+.events .findGrid dialog {
+  display: flex;
+}

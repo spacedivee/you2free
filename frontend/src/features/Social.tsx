@@ -364,6 +364,10 @@ function GroupRow({ g, d, run }: { g: Group; d: SocialView; run: Run }) {
   );
 }
 const labels = {
+  eventInvite: "invited you to an event.",
+  eventUpdate: "updated an event.",
+  eventResponse: "responded to your invitation.",
+  eventCancel: "cancelled an event.",
   request: "sent a friend request",
   accepted: "accepted your friend request",
   invitation: "invited you to",
@@ -482,11 +486,13 @@ function Content({ path, d, run, go }: Go & { path: string; d: SocialView; run: 
                 className="outline"
                 onClick={() =>
                   go(
-                    n.kind === "request"
-                      ? "/requests"
-                      : n.kind === "accepted"
-                        ? "/friends"
-                        : "/groups",
+                    n.kind.startsWith("event")
+                      ? "/events"
+                      : n.kind === "request"
+                        ? "/requests"
+                        : n.kind === "accepted"
+                          ? "/friends"
+                          : "/groups",
                   )
                 }
               >

@@ -10,7 +10,7 @@ export async function social(db: D1Database, owner: string, req: Request) {
   const now = Date.now();
   if (req.method === "GET") return project(current, now);
   if (req.method !== "POST") throw new Rejection("method_not_allowed");
-  const input = envelope.parse(await readJson(req));
+  const input = envelope.parse(await readJson(req, 16384));
   const digest = await crypto.subtle.digest(
     "SHA-256",
     new TextEncoder().encode(JSON.stringify(input)),

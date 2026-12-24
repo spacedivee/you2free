@@ -37,7 +37,12 @@ export function useSocial() {
     onSuccess: async (data) => {
       await client.cancelQueries({ queryKey: key });
       if (client.getQueryState(key)) client.setQueryData(key, data);
+      client.removeQueries({ queryKey: ["calendar"], type: "inactive" });
+      await client.invalidateQueries({ queryKey: ["calendar"] });
       if (local) {
+        const calendar = new BroadcastChannel("yf-calendar");
+        calendar.postMessage("refresh");
+        calendar.close();
         const c = new BroadcastChannel("yf-social");
         c.postMessage("refresh");
         c.close();
@@ -64,7 +69,10 @@ export function useRefresh() {
   useEffect(() => {
     if (!local) return;
     const c = new BroadcastChannel("yf-social");
-    c.onmessage = () => void client.invalidateQueries({ queryKey: key });
+    c.onmessage = () => {
+      client.removeQueries({ queryKey: ["calendar"], type: "inactive" });
+      void client.invalidateQueries({ queryKey: key });
+    };
     return () => c.close();
   }, [client]);
 }

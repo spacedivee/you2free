@@ -8,9 +8,11 @@ import {
   update,
   type WindowRange,
 } from "../../../shared/calendar";
+import { letters, sharedRecords } from "../../../shared/events";
+import { type Demo, demo } from "../../../shared/social";
 import { Rejection, readJson } from "../middleware/problem";
 export async function calendarRange(db: D1Database, owner: string, r: WindowRange) {
-  const [rev, rows, terms] = await db.batch<{ revision: number; payload: string }>([
+  const [rev, rows, terms, social] = await db.batch<{ revision: number; payload: string }>([
     db.prepare("SELECT revision FROM preview_revision WHERE owner=?").bind(owner),
     db
       .prepare(
@@ -18,11 +20,14 @@ export async function calendarRange(db: D1Database, owner: string, r: WindowRang
       )
       .bind(owner, add(r.start, -3), add(r.end, 3)),
     db.prepare("SELECT payload FROM preview_academic WHERE owner=?").bind(owner),
+    db.prepare("SELECT payload FROM preview_social WHERE owner=?").bind(owner),
   ]);
   if (rows.results.length > 250) throw new Rejection("too_large");
   const records = rows.results.map((x) => JSON.parse(String(x.payload)) as RecordItem);
   if (terms.results[0])
     records.push(...projectAcademic(academic.parse(JSON.parse(terms.results[0].payload)), r));
+  const state: Demo = social.results[0] ? JSON.parse(social.results[0].payload) : demo();
+  records.push(...sharedRecords(letters(state, state.actor, Date.now())));
   const result = resolveCalendar(records, r, Number(rev.results[0]?.revision ?? 0));
   if (JSON.stringify(result).length > 1500000) throw new Rejection("too_large");
   return result;

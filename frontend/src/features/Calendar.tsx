@@ -106,6 +106,7 @@ export default function Calendar({
     setView("Day");
   }
   function open(s: Slot) {
+    if (s.id.startsWith("shared:")) return go("/events");
     edit({ record: records.get(s.id), slot: s, day: selected });
   }
   function segment(s: Span, b: Span) {
@@ -135,7 +136,8 @@ export default function Calendar({
           className="event-chip"
           onClick={() => open(s)}
         >
-          <span>{hours}</span> <strong>{s.item.title}</strong>
+          <span>{hours}</span> {s.id.startsWith("shared:") && <small>Shared · </small>}
+          <strong>{s.item.title}</strong>
           {s.id.startsWith("class:") && (
             <small>
               {s.item.notes} · {s.item.location}
