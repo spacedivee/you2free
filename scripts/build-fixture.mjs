@@ -2,6 +2,7 @@ import { build } from "vite";
 
 for (const [entry, fileName] of [
   ["entry.ts", "worker"],
+  ["../../backend/src/private.ts", "private"],
   ["screen.tsx", "screen"],
 ]) {
   await build({

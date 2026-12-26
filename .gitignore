@@ -9,4 +9,5 @@ test-results/
 playwright-report/
 *.log
 .staging.json
+.private.json
 coverage/

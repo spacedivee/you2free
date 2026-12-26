@@ -17,6 +17,7 @@ import { setupPath } from "../app/routes";
 import { Landscape } from "../components/Landscape";
 import { Avatar, Photo } from "../components/Photo";
 import { ApiError } from "../lib/api";
+import { privateAccount } from "../lib/preview";
 
 const copy = {
   profile: ["Set up your profile", "Choose how you’d like to appear on YouFree."],
@@ -243,25 +244,27 @@ export function Setup({ step, state, go, editing, commit, image, dirty, refresh 
       <fieldset disabled={busy} className="fields">
         {step === "profile" && (
           <>
-            <Photo
-              id={draft.avatar}
-              save={async (file) => {
-                wait(true);
-                try {
-                  const result = await image(file, pictureVersion.current);
-                  pictureVersion.current = result.profileVersion;
-                  set((prev) => ({
-                    ...prev,
-                    avatar: result.avatar,
-                    profileVersion: result.profileVersion,
-                  }));
-                } catch (err) {
-                  failed(err);
-                } finally {
-                  wait(false);
-                }
-              }}
-            />
+            {!privateAccount && (
+              <Photo
+                id={draft.avatar}
+                save={async (file) => {
+                  wait(true);
+                  try {
+                    const result = await image(file, pictureVersion.current);
+                    pictureVersion.current = result.profileVersion;
+                    set((prev) => ({
+                      ...prev,
+                      avatar: result.avatar,
+                      profileVersion: result.profileVersion,
+                    }));
+                  } catch (err) {
+                    failed(err);
+                  } finally {
+                    wait(false);
+                  }
+                }}
+              />
+            )}
             <label>
               Display name <em>*</em>
               <input
