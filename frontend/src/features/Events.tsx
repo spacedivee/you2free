@@ -97,12 +97,19 @@ function Dashboard({
   message: string;
 }) {
   const now = Date.now();
-  const [tab, select] = useState<Tab | "All">("All");
-  const [editor, set] = useState<{ revision: number; event?: Letter }>();
+  const [tab, select] = useState<Tab | "All">(() =>
+    new URLSearchParams(location.search).get("tab") === "invites" ? "Invitations" : "All",
+  );
+  const [editor, set] = useState<{ revision: number; event?: Letter } | undefined>(() =>
+    new URLSearchParams(location.search).get("new") === "1" ? { revision: d.revision } : undefined,
+  );
   const [page, show] = useState(10);
   const list = d.events.filter((e) => tab === "All" || includes(e, tab, now));
   const existing = editor?.event;
-  const close = () => set(undefined);
+  const close = () => {
+    set(undefined);
+    if (location.search.includes("new=1")) history.replaceState(null, "", "/events");
+  };
   return (
     <div className="finder events">
       <header>

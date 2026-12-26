@@ -3,6 +3,7 @@
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
+import { emptySections, sections } from "../../shared/sections";
 import { edit, nextStep } from "../../shared/setup";
 import worker from "./index";
 import { failure, Rejection, readJson } from "./middleware/problem";
@@ -53,7 +54,7 @@ export function workspace(account?: string) {
       }
       if (route === "/sync" && method === "GET") {
         const stamp =
-          await c.env.DB.prepare(`SELECT v.version, v.profile_version, r.revision, s.version AS social,
+          await c.env.DB.prepare(`SELECT v.version, v.profile_version, (SELECT version FROM preview_sections WHERE owner=v.id) AS modules, r.revision, s.version AS social,
       (SELECT max(seq) FROM preview_dm WHERE owner=v.id) AS latest,
       (SELECT max(seen) FROM preview_dm WHERE owner=v.id) AS seen
       FROM preview_viewer v LEFT JOIN preview_revision r ON r.owner=v.id
@@ -89,6 +90,34 @@ export function workspace(account?: string) {
     }
     if (!owner) throw new Rejection("unauthenticated");
     const state = await readViewer(c.env.DB, owner);
+    if (route === "/me/sections") {
+      if (nextStep(state)) throw new Rejection("forbidden");
+      if (method === "GET") {
+        const row = await c.env.DB.prepare(
+          "SELECT version,enabled FROM preview_sections WHERE owner=?",
+        )
+          .bind(owner)
+          .first<{ version: number; enabled: string }>();
+        return c.json(
+          row
+            ? sections.parse({ version: row.version, enabled: JSON.parse(row.enabled) })
+            : emptySections(),
+        );
+      }
+      if (method === "PUT") {
+        const { version, enabled } = sections.parse(await readJson(req));
+        const result = await (version === 0
+          ? c.env.DB.prepare(
+              "INSERT OR IGNORE INTO preview_sections(owner,version,enabled) VALUES (?,1,?)",
+            ).bind(owner, JSON.stringify(enabled))
+          : c.env.DB.prepare(
+              "UPDATE preview_sections SET version=version+1,enabled=? WHERE owner=? AND version=?",
+            ).bind(JSON.stringify(enabled), owner, version)
+        ).run();
+        if (!result.meta.changes) throw new Rejection("stale");
+        return c.json({ version: version + 1, enabled });
+      }
+    }
     if (route === "/availability/compare" && method === "POST") {
       if (nextStep(state)) throw new Rejection("forbidden");
       return c.json(await compare(c.env.DB, owner, req, state.version));

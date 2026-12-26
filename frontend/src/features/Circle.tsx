@@ -1,10 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  CalendarDays,
   Check,
   ChevronDown,
   ChevronRight,
-  Clock3,
   Search,
   SlidersHorizontal,
   UserPlus,
@@ -274,17 +272,7 @@ export function Circle(props: Props) {
           )}
         </>
       )}
-      <h2 className="minor">Plan together</h2>
-      <div className="shortcuts">
-        <button type="button" onClick={() => plan()}>
-          <Clock3 />
-          Find a time
-        </button>
-        <button type="button" onClick={() => go("/calendar")}>
-          <CalendarDays />
-          My calendar
-        </button>
-      </div>
+
       <p className="sampleNote">Sample profiles · {d.actor.name}’s connections</p>
     </section>
   );

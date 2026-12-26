@@ -1,6 +1,8 @@
 import { allowed, nextStep, type Snapshot, type Step, steps } from "../../../shared/setup";
 export const pages = [
-  { id: "home", path: "/", title: "Find Time" },
+  { id: "home", path: "/", title: "Home" },
+  { id: "add", path: "/add", title: "Add" },
+  { id: "plan", path: "/plan", title: "Find Time" },
   { id: "calendar", path: "/calendar", title: "Calendar" },
   { id: "academics", path: "/academics", title: "Classes" },
   { id: "events", path: "/events", title: "Events" },

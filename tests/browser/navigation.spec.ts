@@ -26,6 +26,12 @@ test("mobile home, profile schedule and quick actions", async ({ page }) => {
   await btn("Next 7 days").click();
   await expect(btn("Next 7 days")).toHaveAttribute("aria-pressed", "true");
   await btn("Quick actions").click();
+  await expect(page).toHaveURL(/\/add$/);
+  await btn("Add Classes").click();
+  await btn("Remove Classes").waitFor();
+  await link("Profile").click();
+  await expect(btn("Classes")).toBeVisible();
+  await btn("Quick actions").click();
   await btn("Add to calendar").click();
   await page.getByLabel("Event title").fill("Lunch break");
   await btn("Save event").click();

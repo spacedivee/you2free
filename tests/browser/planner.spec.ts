@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { menu } from "../support/guest";
 
 async function setup(page: Page) {
   const step = () => page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -24,6 +25,7 @@ for (const local of [true, false])
     });
     await page.goto(local ? "/" : "http://localhost:8893/");
     await setup(page);
+    await menu(page, "Find Time");
     const btn = (name: string) => page.getByRole("button", { name, exact: true });
     await btn("Plan manually").click();
     const dialog = page.getByRole("dialog");

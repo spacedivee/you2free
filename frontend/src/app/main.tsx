@@ -1,22 +1,14 @@
 import { QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  CalendarDays,
   ChevronLeft,
-  Clock3,
-  GraduationCap,
   House,
   LogOut,
-  Mail,
-  MessageCircle,
   Plus,
   RotateCcw,
   Send,
-  Settings,
   ShieldCheck,
   UserRound,
-  Users,
-  X,
 } from "lucide-react";
 import {
   Component,
@@ -32,12 +24,13 @@ import { createRoot } from "react-dom/client";
 import { type Edit, nextStep } from "../../../shared/setup";
 
 import { Account } from "../features/Account";
+import { Add } from "../features/Add";
 import { Rail, Setup } from "../features/Setup";
 import { ApiError } from "../lib/api";
 import { createCache } from "../lib/cache";
 import { changePhoto, exitPreview, local, privateAccount, read, save, start } from "../lib/preview";
 import { useSync } from "../lib/sync";
-import { pages, resolve } from "./routes";
+import { resolve } from "./routes";
 import { Status } from "./Status";
 import "./style.css";
 import "./night.css";
@@ -90,7 +83,7 @@ function Guest() {
   const [search, setSearch] = useState(location.search);
   const [closed, close] = useState(path === "/exit");
   const [message, notify] = useState("");
-  const sheet = useRef<HTMLDialogElement>(null);
+
   const dirty = useRef(false);
   const begun = useRef(false);
   const session = useQuery({
@@ -247,6 +240,7 @@ function Guest() {
   const showHome = route.id === "home";
   const editPage = route.id === "edit";
   const compact =
+    route.id === "add" ||
     route.id === "profile" ||
     route.id === "settings" ||
     route.id === "messages" ||
@@ -312,6 +306,7 @@ function Guest() {
             setup
               ? "panel onboarding"
               : showHome ||
+                  route.id === "plan" ||
                   route.id === "messages" ||
                   route.id === "events" ||
                   route.id === "social" ||
@@ -343,7 +338,7 @@ function Guest() {
               </Suspense>
             ) : route.id === "events" ? (
               <Suspense fallback={<p role="status">Opening events…</p>}>
-                <Events zone={s.timezone ?? "UTC"} go={go} />
+                <Events key={search} zone={s.timezone ?? "UTC"} go={go} />
               </Suspense>
             ) : route.id === "social" ? (
               <Suspense fallback={<p role="status">Loading friends…</p>}>
@@ -357,9 +352,11 @@ function Guest() {
               <Suspense fallback={<p role="status">Opening calendar…</p>}>
                 <Calendar key={search} go={go} dirty={dirty} zone={s.timezone ?? "UTC"} />
               </Suspense>
-            ) : showHome ? (
+            ) : route.id === "add" ? (
+              <Add go={go} />
+            ) : showHome || route.id === "plan" ? (
               <Suspense fallback={<p role="status">Opening Find Time…</p>}>
-                <FindTime s={s} go={go} />
+                <FindTime s={s} go={go} home={showHome} />
               </Suspense>
             ) : route.id === "profile" || route.id === "settings" ? (
               <Account s={s} go={go} settings={route.id === "settings"} />
@@ -377,55 +374,20 @@ function Guest() {
         </section>
         {!setup && (
           <>
-            <footer className="allLinks">
-              {compact && tools}
-              <nav aria-label="Main">
-                {pages.map(({ path: url, title, id }, index) => {
-                  const Icon = [
-                    Clock3,
-                    CalendarDays,
-                    GraduationCap,
-                    Mail,
-                    Users,
-                    MessageCircle,
-                    UserRound,
-                    Settings,
-                  ][index];
-                  if (id === "messages" || id === "profile") return null;
-                  return (
-                    <a
-                      key={id}
-                      href={id === "home" ? "/#planner" : url}
-                      aria-current={
-                        route.id === id ||
-                        (route.id === "edit" &&
-                          id === (route.step === "profile" ? "profile" : "settings"))
-                          ? "page"
-                          : undefined
-                      }
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (id === "home" && showHome)
-                          document.getElementById("planner")?.scrollIntoView();
-                        else go(id === "home" ? "/#planner" : url);
-                      }}
-                    >
-                      <Icon size={17} />
-                      {title}
-                    </a>
-                  );
-                })}
-              </nav>
-              <button
-                type="button"
-                className="bare exit"
-                disabled={mutation.isPending}
-                onClick={leave}
-              >
-                <LogOut size={17} />
-                {privateAccount ? "Sign out" : "Exit preview"}
-              </button>
-            </footer>
+            {compact && route.id !== "add" && <div className="secondaryTools">{tools}</div>}
+            {route.id === "settings" && (
+              <footer className="allLinks">
+                <button
+                  type="button"
+                  className="bare exit"
+                  disabled={mutation.isPending}
+                  onClick={leave}
+                >
+                  <LogOut size={17} />
+                  {privateAccount ? "Sign out" : "Exit preview"}
+                </button>
+              </footer>
+            )}
             <div className="dock">
               <a
                 aria-label="Home"
@@ -442,7 +404,8 @@ function Guest() {
               <button
                 aria-label="Quick actions"
                 type="button"
-                onClick={() => sheet.current?.showModal()}
+                aria-current={route.id === "add" ? "page" : undefined}
+                onClick={() => go("/add")}
               >
                 <Plus size={27} />
               </button>
@@ -460,49 +423,20 @@ function Guest() {
                 <UserRound />
               </a>
             </div>
-            <dialog className="quick" aria-label="Quick actions" ref={sheet}>
-              <div className="lineUp">
-                <b>Quick actions</b>
-                <button type="button" aria-label="Close" onClick={() => sheet.current?.close()}>
-                  <X />
-                </button>
-              </div>
-              {(
-                [
-                  ["Add to calendar", "/calendar?new=1", CalendarDays],
-                  ["Plan an event", "/events", Mail],
-                  ["Add a friend", "/friends", Users],
-                  ["Manage groups", "/groups", Users],
-                  ["Classes", "/academics", GraduationCap],
-                  ["Settings", "/settings", Settings],
-                ] as const
-              ).map(([title, url, Icon]) => (
-                <button
-                  type="button"
-                  className="pref"
-                  key={title}
-                  onClick={() => {
-                    sheet.current?.close();
-                    go(url);
-                  }}
-                >
-                  <Icon />
-                  {title}
-                </button>
-              ))}
-            </dialog>
           </>
         )}
-        <p className="preview-note">
-          <ShieldCheck size={16} />
-          {privateAccount
-            ? paused
-              ? "Sync paused. Check your connection or reload to sign in again."
-              : "Private account · Saved changes sync across devices. Friends and chats use sample profiles."
-            : local
-              ? "Local preview · Saved on this device for up to 24 hours."
-              : "Private preview · Changes reset when you reload or exit."}
-        </p>
+        {(setup || route.id === "settings" || paused) && (
+          <p className="preview-note">
+            <ShieldCheck size={16} />
+            {privateAccount
+              ? paused
+                ? "Sync paused. Check your connection or reload to sign in again."
+                : "Private account · Saved changes sync across devices. Friends and chats use sample profiles."
+              : local
+                ? "Local preview · Saved on this device for up to 24 hours."
+                : "Private preview · Changes reset when you reload or exit."}
+          </p>
+        )}
       </main>
     </div>
   );

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { setup } from "../support/guest";
+import { menu, setup } from "../support/guest";
 
 for (const local of [true, false])
   test("event lifecycle " + (local ? "D1" : "guest"), async ({ page }) => {
@@ -10,6 +10,7 @@ for (const local of [true, false])
     });
     await page.goto(local ? "/" : "http://localhost:8893/");
     await setup(page);
+    await menu(page, "Find Time");
     const btn = (name: string) => page.getByRole("button", { name, exact: true });
     const actor = page.getByLabel("Viewing as");
     await page.getByLabel("First day").fill("2032-01-05");
@@ -65,6 +66,7 @@ for (const local of [true, false])
 test("local event creation is atomic across retries and competing edits", async ({ page }) => {
   await page.goto("/");
   await setup(page);
+  await menu(page, "Find Time");
   await page.getByRole("button", { name: "Plan manually" }).waitFor();
   const url = "/api/v1/preview/me/social";
   const headers = { Origin: "http://127.0.0.1:8893", "X-YouFree-Preview": "local" };

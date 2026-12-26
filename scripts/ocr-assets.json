@@ -1,0 +1,14 @@
+{
+  "assets/ocr/geometry.js": "6da6d9080294add8a145a06d2a7347749d3eec38f11971ab7d2be1b92bb45b02",
+  "assets/ocr/LICENSE.md": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+  "assets/ocr/reader.js": "36d206814298533cdd7afd57da502a67f0ba2556a7d10bfe6c1b210a9b00c588",
+  "assets/ocr/tesseract.min.js": "10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b",
+  "assets/ocr/THIRD-PARTY.md": "ac260fccda83a2c5664b0685f2a8d205d6aaa8ab79d88cd47fb7132c4fc82960",
+  "assets/ocr/worker.min.js": "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842",
+  "assets/ocr/core/LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+  "assets/ocr/core/tesseract-core-lstm.wasm.js": "775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687",
+  "assets/ocr/core/tesseract-core-simd-lstm.wasm.js": "9d7c43fb206dc9f48475228b46bf35f888fa9e6259da2e67d5a75c77049f2dc7",
+  "assets/ocr/lang/eng.traineddata.gz": "18c1ac52b75e35d44735fb6c2a60acfaf23033524653200738e98f0243edb75b",
+  "assets/ocr/lang/fra.traineddata.gz": "9800c70d1db21689e1ee91b5c81fe4c822120fa92cf5f0dab0d2b81b616fd468",
+  "assets/ocr/lang/LICENSE": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+}

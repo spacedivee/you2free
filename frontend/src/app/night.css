@@ -844,3 +844,160 @@ dialog::backdrop {
 .workspace .center:has(.social[data-activity="true"]) {
   padding-top: 0;
 }
+
+.workspace .panel:has(.circleHome, .addPage) {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.workspace .panel:has(.circleHome) {
+  max-width: 980px;
+}
+.workspace .circleHome {
+  min-height: 0;
+  padding-bottom: 0;
+}
+.secondaryTools {
+  margin-top: 28px;
+}
+.addPage {
+  padding: 22px 0;
+}
+.addPage h1 {
+  font:
+    42px Georgia,
+    serif;
+  letter-spacing: -2px;
+  text-align: center;
+  margin-bottom: 25px;
+}
+.addPage h1 span,
+.moduleRow svg,
+.inviteRow svg:first-child,
+.pinned svg {
+  color: var(--accent);
+}
+.createGrid,
+.scan fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.createGrid button,
+.pinned button,
+.moduleRow,
+.inviteRow {
+  background: #212124;
+  border-radius: 19px;
+  padding: 16px;
+  font-weight: 700;
+}
+.createGrid button {
+  padding: 21px 6px;
+  font-size: clamp(14px, 4vw, 18px);
+}
+.createGrid button:first-child {
+  background: var(--accent);
+  color: #201809;
+}
+.createGrid svg {
+  margin: 0 auto 14px;
+}
+.addPage small {
+  display: block;
+  font-size: 13px;
+  font-weight: 450;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+.addPage h2 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.addPage p,
+.scan p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0 16px;
+}
+.moduleRow,
+.moduleRow button,
+.inviteRow,
+.pinned,
+.pinned button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.moduleRow,
+.inviteRow {
+  margin-bottom: 9px;
+  width: 100%;
+}
+.moduleRow button:first-child {
+  flex: 1;
+}
+.moduleRow button:last-child {
+  background: #333338;
+  padding: 10px;
+  border-radius: 50%;
+}
+.moduleRow [aria-pressed="true"] svg {
+  color: #80e2a9;
+}
+.inviteRow svg:last-child {
+  margin-left: auto;
+}
+.pinned {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.pinned button {
+  font-size: 14px;
+  padding: 12px;
+}
+.scan .outline {
+  cursor: pointer;
+  color: var(--accent);
+}
+.scan .outline:focus-within {
+  outline: 2px solid var(--accent);
+}
+.scan dialog {
+  background: var(--card);
+  color: var(--ink);
+  padding: 20px;
+  border-radius: 22px;
+  width: min(94vw, 670px);
+  margin: auto;
+  max-height: 90dvh;
+  overflow: auto;
+}
+.scan fieldset {
+  background: var(--surface);
+  padding: 14px;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+.scan fieldset p {
+  grid-column: 1 / -1;
+  color: var(--accent);
+}
+.scan label {
+  min-width: 0;
+  text-transform: capitalize;
+}
+.scan fieldset :is(input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: var(--card);
+  padding: 9px;
+  border-radius: 10px;
+}
+.scan [role="alert"] {
+  color: var(--error);
+}

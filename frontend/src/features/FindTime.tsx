@@ -1,4 +1,4 @@
-import { CalendarDays, Clock3, PenLine, Search } from "lucide-react";
+import { Clock3, PenLine, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { add, inZone, type Span, today } from "../../../shared/calendar";
 import { allowedHours, comparison, type Draft, type Report } from "../../../shared/planner";
@@ -30,21 +30,31 @@ function label(span: Span, zone: string) {
     format(span.end, stamp(span.start, zone).slice(0, 10) !== stamp(span.end, zone).slice(0, 10))
   );
 }
-export default function FindTime({ s, go }: Props) {
+export default function FindTime({ s, go, home }: Props & { home: boolean }) {
   const { query } = useSocial();
   const d = query.data;
-  const ready = !!d;
-  useEffect(() => {
-    if (ready && location.hash === "#planner") document.getElementById("planner")?.scrollIntoView();
-  }, [ready]);
-  const [choice, choose] = useState<{ id?: string; group?: string; seq: number }>({ seq: 0 });
+  const params = new URLSearchParams(location.search);
+  const choice = { id: params.get("friend") ?? undefined, group: params.get("group") ?? undefined };
   function plan(id?: string, group?: string) {
-    if (id || group) choose({ id, group, seq: choice.seq + 1 });
-    document.getElementById("planner")?.scrollIntoView({ block: "start" });
+    go(
+      "/plan" +
+        (id
+          ? "?friend=" + encodeURIComponent(id)
+          : group
+            ? "?group=" + encodeURIComponent(group)
+            : ""),
+    );
   }
+  if (home)
+    return d && !query.isError ? (
+      <Circle d={d} zone={s.timezone ?? "UTC"} go={go} plan={plan} />
+    ) : (
+      <p role="status">
+        {query.isError ? "Couldn’t load friends. Reload to retry." : "Loading friends…"}
+      </p>
+    );
   return (
     <div className="finder">
-      {d && !query.isError && <Circle d={d} zone={s.timezone ?? "UTC"} go={go} plan={plan} />}
       <div className="findHero" id="planner">
         <span className="kicker">Welcome, {s.name}</span>
         <h1 tabIndex={-1}>Find Time</h1>
@@ -53,7 +63,7 @@ export default function FindTime({ s, go }: Props) {
       {d && !query.isError ? (
         <Planner
           go={go}
-          key={d.actor.id + d.revision + s.version + ":" + choice.seq}
+          key={d.actor.id + d.revision + s.version}
           initial={choice}
           d={d}
           zone={s.timezone ?? "UTC"}
@@ -63,20 +73,6 @@ export default function FindTime({ s, go }: Props) {
           {query.isError ? "Couldn’t load your demo. Reload to try again." : "Loading friends…"}
         </p>
       )}
-      <footer>
-        <button type="button" className="outline" onClick={() => go("/calendar")}>
-          <CalendarDays size={17} />
-          Open calendar
-        </button>
-        {s.school === "cegep" && (
-          <button type="button" className="outline" onClick={() => go("/academics")}>
-            Set up classes
-          </button>
-        )}
-        <button type="button" className="text" onClick={() => go("/profile/edit")}>
-          Edit profile
-        </button>
-      </footer>
     </div>
   );
 }

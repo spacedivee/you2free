@@ -1,12 +1,13 @@
 import { expect, type Page, test } from "@playwright/test";
-import { setup } from "../support/guest";
+import { menu, setup } from "../support/guest";
 
 async function begin(page: Page) {
   await page.goto("/");
   await setup(page);
+  await menu(page, "Find Time");
   await page.getByRole("button", { name: "Plan manually" }).waitFor();
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
-  const nav = (name: string) => page.getByRole("link", { name, exact: true }).click();
+  const nav = (name: string) => menu(page, name);
   const role = async (id: string) => {
     const actor = page.getByLabel("Viewing as");
     await actor.selectOption(id);
@@ -136,6 +137,7 @@ test("75/J07/001 preview exit revokes one guest while a separate context stays i
       },
     });
     expect(post.ok()).toBe(true);
+    await menu(page, "Settings");
     await page.getByText("Exit preview").click();
     await expect(page.getByText("Preview ended")).toBeVisible();
     expect((await page.request.get(endpoint)).status()).toBe(401);

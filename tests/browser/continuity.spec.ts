@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { emptyAcademic, type Term } from "../../shared/academic";
 import { add, date, today } from "../../shared/calendar";
-import { setup } from "../support/guest";
+import { menu, setup } from "../support/guest";
 
 const headers = { Origin: "http://127.0.0.1:8893", "X-YouFree-Preview": "local" };
 const id = () => crypto.randomUUID();
@@ -9,12 +9,13 @@ const zone = "America/Toronto";
 async function open(page: Page) {
   await page.goto("/");
   await setup(page);
+  await menu(page, "Find Time");
   await page.getByRole("button", { name: "Plan manually" }).waitFor();
 }
 test("75/J02/001 classmate discovery through consent withdrawal", async ({ page }) => {
   test.setTimeout(75000);
   await open(page);
-  const nav = (name: string) => page.getByRole("link", { name, exact: true }).click();
+  const nav = (name: string) => menu(page, name);
   const tab = (name: string) =>
     page.locator(".social aside button").filter({ hasText: name }).click();
   const btn = (name: string) => page.getByRole("button", { name, exact: true });

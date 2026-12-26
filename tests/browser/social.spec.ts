@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { menu } from "../support/guest";
 
 async function setup(page: Page) {
   const step = () => page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -14,7 +15,7 @@ async function setup(page: Page) {
   await page.getByRole("radio", { name: "No", exact: true }).check();
   await step();
   await page.getByText("Finish setup").click();
-  await page.getByRole("link", { name: "Friends", exact: true }).click();
+  await menu(page, "Friends");
   await page.getByText("Fictional demo").waitFor();
 }
 for (const local of [true, false])
