@@ -16,7 +16,7 @@ async function setup(page: Page) {
   await page.getByText("Finish setup").click();
 }
 for (const local of [true, false])
-  test("temporary messages " + (local ? "D1" : "guest"), async ({ page }) => {
+  test("75/J05/001 temporary messages " + (local ? "D1" : "guest"), async ({ page }) => {
     test.setTimeout(65000);
     const traffic: string[] = [];
     page.on("request", (r) => {
@@ -44,6 +44,12 @@ for (const local of [true, false])
     await btn("Messages · 1 unread").click();
     await btn(/Alex Chen.*1 unread/).click();
     await expect(page.getByText(/View recorded/)).toBeVisible();
+    if (local) {
+      await page.reload();
+      await btn("Alex Chen").click();
+      await expect(page.getByText(/View recorded/)).toBeVisible();
+      await expect(page.getByText(sample)).toHaveCount(1);
+    }
     await composer.fill("Sure, see you there!");
     await composer.press("Control+Enter");
     await expect(page.getByText("Sure, see you there!")).toBeVisible();

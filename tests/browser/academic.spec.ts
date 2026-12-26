@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const local of [true, false])
-  test("academic calendar " + (local ? "D1" : "guest"), async ({ page, context }) => {
+  test("75/J01/001 academic calendar " + (local ? "D1" : "guest"), async ({ page, context }) => {
     test.setTimeout(65000);
     page.setDefaultTimeout(7500);
     const btn = (name: string) => page.getByRole("button", { name, exact: true });
@@ -83,4 +83,6 @@ for (const local of [true, false])
     await page.getByRole("link", { name: "Classes" }).click();
     await btn("Restore").click();
     await expect(btn("Restore")).toHaveCount(0);
+    await page.getByRole("link", { name: "Find Time", exact: true }).click();
+    await expect(btn("Plan manually")).toBeVisible();
   });

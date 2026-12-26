@@ -1,5 +1,7 @@
 # YouFree 2.0
 
+[Phase 11 readiness and evidence](docs/phase-11/README.md) tracks guest-preview verification and outstanding launch gates. Production remains closed.
+
 [Phase 10 temporary messages](docs/phase-10/README.md) covers fictional friend conversations, first-view expiry and unread counts.
 
 [Phase 9 shared event preview](docs/phase-9/README.md) adds invitation letters, guest responses, host edits and shared calendar entries to the fictional demo.

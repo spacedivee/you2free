@@ -19,7 +19,8 @@
     "test:worker": "node scripts/build-fixture.mjs && vitest run tests/worker",
     "test:e2e": "playwright test",
     "check:target": "node scripts/target.mjs",
-    "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:worker && npm run db:local && npm run test:e2e"
+    "drill:recovery": "node scripts/recovery-drill.mjs",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",

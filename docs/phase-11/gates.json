@@ -1,0 +1,44 @@
+[
+  {
+    "id": "G1",
+    "name": "Scope",
+    "status": "BLOCKED",
+    "reason": "Confirm scope, policy defaults and deferred features."
+  },
+  {
+    "id": "G2",
+    "name": "Correctness",
+    "status": "BLOCKED",
+    "reason": "Complete independent-account journeys, deletion and provider recovery."
+  },
+  {
+    "id": "G3",
+    "name": "Privacy and safety",
+    "status": "BLOCKED",
+    "reason": "Complete independent review, moderation and privacy impact assessment."
+  },
+  {
+    "id": "G4",
+    "name": "Experience",
+    "status": "NOT RUN",
+    "reason": "Approve design after assistive technology and device reviews."
+  },
+  {
+    "id": "G5",
+    "name": "Capacity",
+    "status": "NOT RUN",
+    "reason": "Measure account headroom, realistic workloads and alert delivery."
+  },
+  {
+    "id": "G6",
+    "name": "Operations",
+    "status": "FAIL",
+    "reason": "Verify branch protection, ownership, staging rollback and isolated remote restore."
+  },
+  {
+    "id": "G7",
+    "name": "Approval",
+    "status": "NOT RUN",
+    "reason": "Record owner decision, exact build and release window."
+  }
+]

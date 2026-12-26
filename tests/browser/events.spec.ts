@@ -1,20 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { setup } from "../support/guest";
 
-async function setup(page: Page) {
-  const step = () => page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByLabel("Display name").fill("Example");
-  await step();
-  await page.getByText("I’m not a CEGEP student").click();
-  await step();
-  await page.getByText("Profile visibility").waitFor();
-  for (const no of await page.getByRole("radio", { name: "No", exact: true }).all())
-    await no.check();
-  await step();
-  await page.getByText("In-app notifications").waitFor();
-  await page.getByRole("radio", { name: "No", exact: true }).check();
-  await step();
-  await page.getByText("Finish setup").click();
-}
 for (const local of [true, false])
   test("event lifecycle " + (local ? "D1" : "guest"), async ({ page }) => {
     test.setTimeout(75000);

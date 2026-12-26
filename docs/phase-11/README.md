@@ -1,0 +1,39 @@
+# Phase 11 · Feature 75 · Release readiness
+
+**NO-GO for production and student enrollment.** The available build is a fictional guest preview. A passing Foundation job covers that preview only. No production deployment, DNS operation, paid resource or real student is part of the verification command.
+
+## Evidence for a revision
+
+Use the Node version in .nvmrc, install locked dependencies with npm ci and install the Playwright Chromium headless shell. Run npm run verify on a clean checkout. The command runs lint and migration checks, type checks, unit tests, recovery, build and asset checks, isolated Worker tests, local schema preparation and browser tests. Browser tests use disposable profiles and assume access to local Wrangler. Only synthetic data belongs here.
+
+Each run prints its .wrangler/run-*/evidence.json path. The [Foundation run summary](https://github.com/spacedivee/you2free/actions/workflows) carries the compact result on GitHub. The runner records UTC times, toolchain, commit, clean state, manifest and build digests, elapsed times, test totals, journey IDs, recovery outcome and local timings. The build digest covers the sorted relative names and SHA-256 digests of the built client files and dry-run Worker script. It identifies the tested bundle. Cloudflare deployment identity requires its own version ID, health SHA and smoke result. Keep raw reports, request data, traces and private incidents out of the public repository.
+
+The runner refuses missing journey checks, skipped or flaky browser tests, incomplete suites and mismatched CI revisions. The [register](gates.json) holds the current release blockers. A non-passing, missing, malformed, duplicate or stale gate cannot clear release. For a future reviewed build, supply an independently reviewed seven-record set to evaluate in scripts/gates.mjs with the tested SHA and clean verification outcome. Each PASS requires that SHA and a reference to restricted evidence. The evaluator checks shape and consistency only. Reviewers must authenticate evidence and sign-offs separately. The best result is OWNER REVIEW ONLY. There is no automatic production path.
+
+## Journey coverage
+
+| Case | Synthetic check                                                                                               | Open real-world dependency                                                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| J01  | Student setup, classes, calendar, return to Find Time and separate nonstudent tests                           | Registration and recovery                                                                            |
+| J02  | Discover Jules, request, accept, explicitly share, compare and withdraw. Old and current requests lose access | Independent accounts and approved discovery policy                                                   |
+| J03  | Group selection, 60-minute plan, invitation, acceptance, reschedule, tentative state, reconfirm and cancel    | Cross-device delivery and reminder jobs                                                              |
+| J04  | No common hour, manual invitation, conflict warning, Maybe, original plan preserved                           | Real guest permissions                                                                               |
+| J05  | Send, unread badge, viewport acknowledgement, local reload and block. Clock tests cover expiry separately     | Live authenticated reconnect, background purge and restore                                           |
+| J06  | Retire previous term in local D1, preserve personal appointments, friendships and invitations                 | Deletion policy and scheduled cleanup. Retirement is reversible only through approved future tooling |
+| J07  | Exit and verify denial while another isolated browser stays usable. Rehearse deletion separately              | Full account deletion and remote recovery                                                            |
+
+Use the numbered cases in tests/browser, the fixtures in tests/unit and tests/worker, and [Phase 1 acceptance](../acceptance.md) for traceability. Roles inside a guest simulation share one owner. They cannot certify multi-account isolation. The academic continuity fixture anchors to the current Toronto date, with relative old and current terms. Other journey dates use fixed samples in 2027 and 2032. Advance the fixtures before these dates stop satisfying future-event rules.
+
+## Recovery and operations
+
+Run npm run drill:recovery for the isolated 75/recovery/001 rehearsal. The drill creates an in-memory database with the actual preview schema, backs it up to a private temporary directory and simulates an external deletion and a later write. It checks quarantine for missing or stale evidence, reconciles twice, verifies foreign keys and integrity, and proves the intended retained appointment survives. It expects one lost update, no restored deleted profile, no active sessions and no ordinary messages. No application opens the recovered file. Elapsed time covers opening and checking the restored copy. Cloudflare D1 Time Travel, object bytes, live connections, job resumption and independent deletion-ledger durability remain untested.
+
+GitHub returned protected=false for both dev and main during this review. Before beta, verify branch rules, required checks and reviews, environment approval, restricted deployment credentials, owner access and a known-good rollback. Freeze on build or smoke failure. Use the [deployment](../runbooks/deploy.md), [recovery](../runbooks/recovery.md) and [incident](../runbooks/incidents.md) procedures. Never roll a database back merely to match code. Keep access closed without independent deletion evidence. See [Cloudflare recovery semantics](https://developers.cloudflare.com/d1/reference/time-travel/).
+
+## Capacity and beta
+
+75/perf/001 measures local HTTP round trips, one request at a time, with ten event creations, ten calendar reads, ten two-person comparisons over 31 days and ten sends. Nearest-rank p95 and p99 both equal the maximum with ten samples. This is a repeatable smoke workload. Measure separate server CPU, database usage, school-day peaks, field web vitals and end-to-end delivery under approved load before treating any target as met.
+
+Stay on Free. The specification's illustrative 1,000-daily-user workload divided by 30 days implies 58,000 dynamic requests, 6.9 million rows read and 246,000 rows written daily, before omitted features. Compare with [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/). The modeled D1 reads and writes exceed the Free allowances of 5 million and 100,000 per day. This estimate does not measure the current preview. Verify shared account headroom, CPU, storage and alert delivery using the [cost runbook](../runbooks/cost.md). Reduce scope or enrollment before exhausting limits.
+
+Keep the pilot closed pending G1–G7. Confirm scope and consent decisions, account recovery, age and privacy review, support and moderation owners, incident coverage and assisted device testing. Start with synthetic testers after owner review. Stop for any disclosure, data loss, unavailable core task, inaccessible required flow, moderation gap or budget risk. Record severity, owner, containment, expected and observed result, reproduction, affected SHA and retest privately. P0 and P1 block release. Lower risks need dated owner acceptance. Collect task completion numerators and denominators without student content. Require explicit approval of the exact candidate, rollout window and rollback owner before any promotion.
