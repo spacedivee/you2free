@@ -107,6 +107,7 @@ html {
   font-size: 0;
 }
 .dock {
+  gap: 0;
   position: fixed;
   z-index: 15;
   left: 50%;
@@ -120,6 +121,8 @@ html {
   backdrop-filter: blur(16px);
 }
 .dock > * {
+  padding: 0;
+  min-width: 0;
   height: 52px;
   flex: 1;
   display: grid;
@@ -874,8 +877,7 @@ dialog::backdrop {
 }
 .addPage h1 span,
 .moduleRow svg,
-.inviteRow svg:first-child,
-.pinned svg {
+.inviteRow svg:first-child {
   color: var(--accent);
 }
 .createGrid,
@@ -885,7 +887,6 @@ dialog::backdrop {
   gap: 12px;
 }
 .createGrid button,
-.pinned button,
 .moduleRow,
 .inviteRow {
   background: #212124;
@@ -924,9 +925,7 @@ dialog::backdrop {
 }
 .moduleRow,
 .moduleRow button,
-.inviteRow,
-.pinned,
-.pinned button {
+.inviteRow {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -950,14 +949,6 @@ dialog::backdrop {
 }
 .inviteRow svg:last-child {
   margin-left: auto;
-}
-.pinned {
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-.pinned button {
-  font-size: 14px;
-  padding: 12px;
 }
 .scan .outline {
   cursor: pointer;

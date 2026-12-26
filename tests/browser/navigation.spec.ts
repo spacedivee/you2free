@@ -29,8 +29,27 @@ test("mobile home, profile schedule and quick actions", async ({ page }) => {
   await expect(page).toHaveURL(/\/add$/);
   await btn("Add Classes").click();
   await btn("Remove Classes").waitFor();
+  const dock = page.getByRole("navigation", { name: "Main navigation" });
+  await dock.getByRole("link", { name: "Classes" }).click();
+  await expect(link("Classes")).toHaveAttribute("aria-current", "page");
+  await btn("Quick actions").click();
+  await btn("Add Find Time").click();
+  await btn("Add Groups").click();
+  await expect(dock.getByRole("link")).toHaveCount(5);
+  await page.setViewportSize({ width: 320, height: 812 });
+  for (const item of await dock.locator(":scope > *").all()) {
+    const box = await item.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect(box && box.x + box.width).toBeLessThanOrEqual(320);
+  }
+  await btn("Remove Classes").click();
+  await expect(link("Classes")).toHaveCount(0);
+  await link("Groups").click();
+  await expect(page).toHaveURL(/\/groups$/);
+  await link("Find Time").click();
+  await expect(page).toHaveURL(/\/plan$/);
   await link("Profile").click();
-  await expect(btn("Classes")).toBeVisible();
   await btn("Quick actions").click();
   await btn("Add to calendar").click();
   await page.getByLabel("Event title").fill("Lunch break");

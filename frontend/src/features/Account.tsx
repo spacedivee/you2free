@@ -21,7 +21,6 @@ import type { Snapshot } from "../../../shared/setup";
 import { Avatar } from "../components/Photo";
 import { loadCalendar } from "../lib/schedule";
 import { useSocial } from "../lib/social";
-import { MySections } from "./Add";
 
 type Props = { s: Snapshot; go: (p: string) => void };
 function Agenda({ s, go }: Props) {
@@ -184,7 +183,6 @@ export function Account({ s, go, settings }: Props & { settings: boolean }) {
           Add friends
         </button>
       </div>
-      <MySections go={go} />
       <Agenda s={s} go={go} />
     </div>
   );
