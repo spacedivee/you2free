@@ -13,7 +13,7 @@ export const body = z
       new TextDecoder().decode(new TextEncoder().encode(t)) === t,
   );
 const rev = { revision: z.int().nonnegative() };
-const target = { ...rev, peer: z.string().max(12), edge: z.string().min(1).max(48) };
+const target = { ...rev, peer: z.string().max(36), edge: z.string().min(1).max(48) };
 export const action = z.discriminatedUnion("kind", [
   z.strictObject({ ...rev, kind: z.literal("counts") }),
   z.strictObject({ ...target, kind: z.literal("history"), before: z.int().positive().optional() }),
@@ -47,7 +47,7 @@ export const empty = (now: number): Response => ({
   next: null,
 });
 export function edges(s: Demo) {
-  return cast
+  return (s.people ?? cast)
     .filter((p) => friends(s, s.actor, p.id))
     .map((p) => ({ peer: p.id, edge: s.edges[[s.actor, p.id].sort().join("|")].id }));
 }

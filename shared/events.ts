@@ -10,7 +10,7 @@ const details = z.strictObject({
   end: z.int().min(0).max(7258118400000),
   zone: event.shape.zone,
 });
-const guest = z.string().regex(/^p[1-6]$/);
+const guest = z.union([z.string().regex(/^p[1-6]$/), z.uuid()]);
 const guests = z.array(guest).max(24);
 export const eventAction = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("publish"), details, guests }),
@@ -140,7 +140,7 @@ export function changeEvent(
     requireValid(ids.every((other) => other === id || safe(other, id)));
   }
   if (!existing) {
-    requireValid(events.length < 50);
+    requireValid(events.filter((e) => e.host === actor).length < 50);
     events.push(e);
   }
   const material = e.start !== d.start || e.end !== d.end || e.place !== d.place;

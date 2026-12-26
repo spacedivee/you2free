@@ -1,6 +1,15 @@
 import type { z } from "zod";
 import { base, health, ready } from "../../../shared/api";
 import { type Code, problem } from "../../../shared/problems";
+export const publicApp =
+  typeof location !== "undefined" &&
+  location.hostname.startsWith("you2free-app.") &&
+  location.hostname.endsWith(".workers.dev");
+let person = "";
+export function bindAccount(id: string) {
+  person = id;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -17,8 +26,11 @@ export async function request<T>(
   init: RequestInit = {},
 ): Promise<T> {
   try {
+    const headers = new Headers(init.headers);
+    if (publicApp && person) headers.set("X-YouFree-Account", person);
     const response = await fetch(base + "/" + path, {
       ...init,
+      headers,
       signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
       cache: "no-store",
       redirect: "error",
@@ -30,6 +42,7 @@ export async function request<T>(
         ? await response.json().catch(() => null)
         : null;
     if (!response.ok) {
+      if (publicApp && response.status === 401 && person) location.replace("/exit");
       const parsed = problem.safeParse(json);
       throw new ApiError(
         response.status,

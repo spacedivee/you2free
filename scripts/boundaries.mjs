@@ -22,6 +22,8 @@ function visit(file, stack = []) {
           "react-dom/client",
           "hono",
           "jose",
+          "@simplewebauthn/browser",
+          "@simplewebauthn/server",
           "hono/cookie",
           "zod",
           "@js-temporal/polyfill",

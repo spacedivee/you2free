@@ -2,19 +2,21 @@ import { action, dayMs, edges, empty, permitted, response } from "../../../share
 import { type Demo, demo } from "../../../shared/social";
 import { Rejection, readJson } from "../middleware/problem";
 
-export async function messages(db: D1Database, owner: string, req: Request) {
+export async function messages(db: D1Database, owner: string, req: Request, network?: Demo) {
   const q = action.parse(await readJson(req, 16384));
-  const row = await db
-    .prepare("SELECT payload FROM preview_social WHERE owner=?")
-    .bind(owner)
-    .first<{ payload: string }>();
-  const s: Demo = row ? JSON.parse(row.payload) : demo();
+  const row = network
+    ? null
+    : await db
+        .prepare("SELECT payload FROM preview_social WHERE owner=?")
+        .bind(owner)
+        .first<{ payload: string }>();
+  const s: Demo = network ?? (row ? JSON.parse(row.payload) : demo());
   if (!permitted(s, q)) throw new Rejection("not_found");
   const a = s.actor,
     now = Date.now();
   // Recheck the same authorization snapshot inside every mutation and read.
   const guard =
-    "EXISTS(SELECT 1 FROM preview_viewer v LEFT JOIN preview_social s ON s.owner=v.id WHERE v.id=? AND v.expires>? AND v.completed IS NOT NULL AND COALESCE(s.version,0)=?)";
+    "EXISTS(SELECT 1 FROM preview_viewer v LEFT JOIN preview_social s ON s.owner=v.id WHERE v.id=? AND v.expires>? AND (v.completed IS NOT NULL OR v.id='network') AND COALESCE(s.version,0)=?)";
   const guarded = (sql: string, ...args: (string | number)[]) =>
     db.prepare(sql + " AND " + guard).bind(...args, owner, now, s.revision);
   const statements = [guarded("SELECT 1 WHERE 1")];
@@ -69,7 +71,7 @@ export async function messages(db: D1Database, owner: string, req: Request) {
   } else {
     statements.push(
       guarded(
-        "INSERT OR IGNORE INTO preview_dm(owner,edge,sender,recipient,id,body,sent,expires) SELECT ?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM preview_dm WHERE owner=? AND sender=? AND sent>?)<20 AND (SELECT count(*) FROM preview_dm WHERE owner=?)<500",
+        "INSERT OR IGNORE INTO preview_dm(owner,edge,sender,recipient,id,body,sent,expires) SELECT ?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM preview_dm WHERE owner=? AND sender=? AND sent>?)<20 AND (SELECT count(*) FROM preview_dm WHERE owner=? AND sender=?)<500",
         owner,
         q.edge,
         a,
@@ -82,6 +84,7 @@ export async function messages(db: D1Database, owner: string, req: Request) {
         a,
         now - 60000,
         owner,
+        a,
       ),
     );
     statements.push(

@@ -19,6 +19,7 @@ import { useState } from "react";
 import { add, date, inZone, today } from "../../../shared/calendar";
 import type { Snapshot } from "../../../shared/setup";
 import { Avatar } from "../components/Photo";
+import { publicApp } from "../lib/api";
 import { loadCalendar } from "../lib/schedule";
 import { useSocial } from "../lib/social";
 
@@ -98,7 +99,11 @@ function Agenda({ s, go }: Props) {
 export function Account({ s, go, settings }: Props & { settings: boolean }) {
   const { query } = useSocial();
   const count = query.data?.friends.length;
-  const handle = "@" + s.name.toLowerCase().replace(/\s+/g, "");
+  const handle = publicApp
+    ? query.data
+      ? "@" + query.data.actor.username
+      : "…"
+    : "@" + s.name.toLowerCase().replace(/\s+/g, "");
   if (settings)
     return (
       <div className="account">
