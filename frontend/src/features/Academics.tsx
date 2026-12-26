@@ -17,6 +17,7 @@ import { add, date, overlaps, resolveCalendar, today } from "../../../shared/cal
 import { campus } from "../../../shared/catalog";
 import { School } from "../components/School";
 import { useAcademic } from "../lib/academic";
+import { Scan } from "./Scan";
 import "./calendar.css";
 import "./academics.css";
 
@@ -461,8 +462,8 @@ export default function Academics({
           <GraduationCap size={52} />
           <h2>Start with a semester</h2>
           <p>
-            Choose your campus and teaching dates. Add lectures and labs, then confirm the schedule
-            to see them in Calendar.
+            Choose your campus and teaching dates. Scan a timetable image or add classes, then
+            confirm the schedule to see them in Calendar.
           </p>
           <button type="button" className="outline" onClick={create}>
             Choose a school <ChevronRight size={16} />
@@ -534,6 +535,9 @@ export default function Academics({
               </button>
             )}
           </section>
+          {!locked && (
+            <Scan key={t.id} term={t} dirty={dirty} busy={busy} save={(next) => replace(next)} />
+          )}
           {!draft && message && <p role="alert">{message}</p>}
           <div className="cal-flex">
             <h2>Classes ({t.courses.length})</h2>

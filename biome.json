@@ -9,6 +9,7 @@
       "!!.wrangler",
       "!!test-results",
       "!!.staging.json",
+      "!!frontend/public/assets/ocr",
       "!!archive"
     ]
   },

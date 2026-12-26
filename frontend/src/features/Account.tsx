@@ -4,10 +4,13 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Clock3,
   GraduationCap,
+  Mail,
   Menu,
   MessageCircle,
   Plus,
+  PlusCircle,
   ShieldCheck,
   UserPlus,
   Users,
@@ -18,6 +21,7 @@ import type { Snapshot } from "../../../shared/setup";
 import { Avatar } from "../components/Photo";
 import { loadCalendar } from "../lib/schedule";
 import { useSocial } from "../lib/social";
+import { MySections } from "./Add";
 
 type Props = { s: Snapshot; go: (p: string) => void };
 function Agenda({ s, go }: Props) {
@@ -138,7 +142,11 @@ export function Account({ s, go, settings }: Props & { settings: boolean }) {
             ["Notifications & time zone", Bell, "/settings/preferences"],
             ["Privacy", ShieldCheck, "/settings/privacy"],
             ["Student status", GraduationCap, "/settings/academics"],
-            ["My classes", CalendarDays, "/academics"],
+            ["Calendar", CalendarDays, "/calendar"],
+            ["Classes", GraduationCap, "/academics"],
+            ["Find Time", Clock3, "/plan"],
+            ["Events", Mail, "/events"],
+            ["Manage sections", PlusCircle, "/add"],
           ] as const
         ).map(([label, Icon, url]) => (
           <button type="button" className="pref" key={url} onClick={() => go(url)}>
@@ -176,6 +184,7 @@ export function Account({ s, go, settings }: Props & { settings: boolean }) {
           Add friends
         </button>
       </div>
+      <MySections go={go} />
       <Agenda s={s} go={go} />
     </div>
   );

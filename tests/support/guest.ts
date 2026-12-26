@@ -15,3 +15,9 @@ export async function setup(page: Page) {
   await step();
   await page.getByText("Finish setup").click();
 }
+
+export async function menu(page: Page, name: string) {
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await page.getByRole("button", { name: "Account menu" }).click();
+  if (name !== "Settings") await page.getByRole("button", { name, exact: true }).click();
+}

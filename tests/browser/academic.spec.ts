@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { menu } from "../support/guest";
 
 for (const local of [true, false])
   test("75/J01/001 academic calendar " + (local ? "D1" : "guest"), async ({ page, context }) => {
@@ -22,7 +23,7 @@ for (const local of [true, false])
     await page.getByRole("radio", { name: "No", exact: true }).check();
     await step();
     await btn("Finish setup").click();
-    await page.getByRole("link", { name: "Classes" }).click();
+    await menu(page, "Classes");
     await btn("New semester").click();
     await expect(combo("CEGEP")).toHaveValue("qc104");
     await combo("Term").selectOption("Winter");
@@ -70,7 +71,7 @@ for (const local of [true, false])
       expect((await put(crypto.randomUUID())).status()).toBe(412);
       await other.close();
     }
-    await page.getByRole("link", { name: "Calendar" }).click();
+    await menu(page, "Calendar");
     await btn("Day").click();
     await page.getByLabel("Selected date").fill("2027-03-25");
     const entry = page.locator(".event-chip").filter({ hasText: "B-101" }).first();
@@ -80,9 +81,9 @@ for (const local of [true, false])
     await btn("Cancel occurrence").click();
     await expect(entry).toHaveCount(0);
     await expect(page.getByText("00:00–24:00 · Free")).toBeVisible();
-    await page.getByRole("link", { name: "Classes" }).click();
+    await menu(page, "Classes");
     await btn("Restore").click();
     await expect(btn("Restore")).toHaveCount(0);
-    await page.getByRole("link", { name: "Find Time", exact: true }).click();
+    await menu(page, "Find Time");
     await expect(btn("Plan manually")).toBeVisible();
   });

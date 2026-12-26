@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { menu } from "../support/guest";
 
 async function step(page: Page) {
   await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -18,7 +19,7 @@ async function reachHome(page: Page) {
   await page.getByRole("radio", { name: "No", exact: true }).check();
   await step(page);
   await page.getByRole("button", { name: "Finish setup" }).click();
-  await expect(page.getByRole("heading", { name: "Find Time" })).toBeVisible();
+  await expect(page.getByPlaceholder("Search friends")).toBeVisible();
 }
 test("profile setup reflows, saves explicit opt-outs and reaches home", async ({ page }) => {
   test.setTimeout(60000);
@@ -35,8 +36,9 @@ test("profile setup reflows, saves explicit opt-outs and reaches home", async ({
   }
   await reachHome(page);
   await page.reload();
-  await expect(page.getByText("Welcome, Éloise Test")).toBeVisible();
-  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Profile" }).click();
+  await expect(page.getByRole("heading", { name: "Éloise Test" })).toBeVisible();
+  await menu(page, "Settings");
   await page.getByRole("button", { name: /Privacy/ }).click();
   await expect(page.getByRole("radio", { name: "No", checked: true })).toHaveCount(3);
   await page.goBack();
@@ -90,6 +92,7 @@ test("local preview isolates images, replaces and removes them", async ({ page, 
 test("resume and review competing edits before replacing a draft", async ({ page, context }) => {
   await page.goto("/onboarding/review");
   await reachHome(page);
+  await page.getByRole("link", { name: "Profile" }).click();
   await page.getByText("Edit profile").click();
   const second = await context.newPage();
   await second.goto("/profile/edit");
@@ -101,6 +104,7 @@ test("resume and review competing edits before replacing a draft", async ({ page
   await second.getByText("Review saved version").click();
   await expect(second.getByLabel("Display name")).toHaveValue("Draft");
   await second.getByText("Use saved version").click();
+  await menu(page, "Settings");
   await expect(second.getByLabel("Display name")).toHaveValue("Latest");
   await page.getByText("Exit preview").click();
   await expect(second.getByText("Preview ended")).toBeVisible();
@@ -137,7 +141,7 @@ for (const local of [true, false]) {
       const origin = local ? "http://127.0.0.1:8893" : "http://localhost:8893";
       await page.goto(origin + "/calendar");
       await reachHome(page);
-      await button("Open calendar").click();
+      await menu(page, "Calendar");
       await button("New event").click();
       await page.getByLabel("Event title").fill("Studio");
       await page.getByRole("combobox", { name: "Repeat", exact: true }).selectOption("weekly");
