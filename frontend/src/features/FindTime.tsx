@@ -4,6 +4,7 @@ import { add, inZone, type Span, today } from "../../../shared/calendar";
 import { allowedHours, comparison, type Draft, type Report } from "../../../shared/planner";
 import type { Snapshot } from "../../../shared/setup";
 import type { SocialView } from "../../../shared/social";
+import { publicApp } from "../lib/api";
 import { compare } from "../lib/compare";
 import { useSocial } from "../lib/social";
 import { Circle } from "./Circle";
@@ -70,7 +71,7 @@ export default function FindTime({ s, go, home }: Props & { home: boolean }) {
         />
       ) : (
         <p role="status">
-          {query.isError ? "Couldn’t load your demo. Reload to try again." : "Loading friends…"}
+          {query.isError ? "Couldn’t load your friends. Reload to try again." : "Loading friends…"}
         </p>
       )}
     </div>
@@ -211,8 +212,11 @@ function Planner({
       >
         <h2>Who’s joining?</h2>
         <p>
-          Your calendar + fictional friends of {d.actor.name}. Only shared demo schedules are
-          included.
+          {publicApp
+            ? "Only friends who shared their availability are included."
+            : "Your calendar + fictional friends of " +
+              d.actor.name +
+              ". Only shared demo schedules are included."}
         </p>
         <label>
           Compare with
@@ -241,7 +245,7 @@ function Planner({
                 </label>
               ))
             ) : (
-              <p>No shared schedules yet. Manage demo sharing in Friends.</p>
+              <p>No shared schedules yet. Manage sharing in Friends.</p>
             )}
           </div>
         )}

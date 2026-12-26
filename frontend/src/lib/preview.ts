@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { SampleChat } from "../../../shared/messages";
 import { applyEdit, blank, type Edit, snapshot } from "../../../shared/setup";
-import { ApiError, request } from "./api";
+import { ApiError, bindAccount, publicApp, request } from "./api";
 export const privateAccount =
-  location.hostname.startsWith("you2free-private.") && location.hostname.endsWith(".workers.dev");
+  publicApp ||
+  (location.hostname.startsWith("you2free-private.") && location.hostname.endsWith(".workers.dev"));
 export const local = privateAccount || location.hostname === "127.0.0.1";
 const headers = { "X-YouFree-Preview": "local" };
 const path = "preview/";
@@ -15,6 +16,10 @@ let memory = blank();
 let photo = "";
 export const avatarUrl = (id: string) => (local ? "/api/v1/preview/avatars/" + id : photo);
 export async function start(signal: AbortSignal) {
+  if (publicApp) {
+    const me = await request("../auth/me", z.object({ person: z.string() }), signal);
+    bindAccount(me.person);
+  }
   return local ? request(path + "start", snapshot, signal, { method: "POST", headers }) : memory;
 }
 export async function read(signal: AbortSignal) {
@@ -59,6 +64,15 @@ export async function changePhoto(file: Blob | null, version: number) {
   });
 }
 export async function exitPreview() {
+  if (publicApp)
+    return (
+      await request(
+        "../auth/logout",
+        z.object({ ok: z.literal(true), legacy: z.boolean() }),
+        new AbortController().signal,
+        { method: "POST" },
+      )
+    ).legacy;
   if (local && !privateAccount)
     await request(
       path + "exit",

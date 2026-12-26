@@ -16,7 +16,7 @@ import { type Edit, edit, labels, type Snapshot, type Step, steps } from "../../
 import { setupPath } from "../app/routes";
 import { Landscape } from "../components/Landscape";
 import { Avatar, Photo } from "../components/Photo";
-import { ApiError } from "../lib/api";
+import { ApiError, publicApp } from "../lib/api";
 import { privateAccount } from "../lib/preview";
 
 const copy = {
@@ -31,9 +31,17 @@ const copy = {
 };
 const icons = [UserRound, GraduationCap, ShieldCheck, SlidersHorizontal, ClipboardCheck];
 const questions = [
-  ["visible", "Profile visibility", "Allow eligible friends to see your profile."],
-  ["sharing", "Availability", "Share free and busy times with friends, without event details."],
-  ["discovery", "Classmate discovery", "Let eligible classmates find you if you join a CEGEP."],
+  [
+    "visible",
+    "Profile visibility",
+    "Allow people to find your name by exact username and send friend requests.",
+  ],
+  [
+    "sharing",
+    "Availability",
+    "Allow availability sharing. Choose individual friends in Friends to share free and busy times.",
+  ],
+  ["discovery", "Classmate discovery", "Save your preference for future classmate matching."],
 ] as const;
 const yn = (b: boolean | null) => (b ? "Yes" : "No");
 const student = (s: Snapshot) => (s.school === "cegep" ? "CEGEP student" : "Not a CEGEP student");
@@ -333,7 +341,7 @@ export function Setup({ step, state, go, editing, commit, image, dirty, refresh 
                 select={(v) => update({ [k]: v })}
               />
             ))}
-            <small>Nothing is shared in this preview.</small>
+            {!publicApp && <small>Nothing is shared in this preview.</small>}
           </>
         )}
         {step === "preferences" && (
@@ -353,7 +361,7 @@ export function Setup({ step, state, go, editing, commit, image, dirty, refresh 
             </label>
             <Choice
               title="In-app notifications"
-              help="Save a preference for future updates inside YouFree. No alerts are sent in this preview."
+              help="Save a preference for future updates inside YouFree. No push alerts are sent."
               value={draft.notifications}
               select={(v) => update({ notifications: v })}
             />

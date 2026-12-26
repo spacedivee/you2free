@@ -2,7 +2,7 @@ import { ArrowLeft, ChevronLeft, Pencil, Send } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Bubble, body, bytes, dayMs } from "../../../shared/messages";
 import { cast, type SocialView } from "../../../shared/social";
-import { ApiError } from "../lib/api";
+import { ApiError, publicApp } from "../lib/api";
 import { useOnline } from "../lib/cache";
 import { changed, exchange, hint, useCounts } from "../lib/messages";
 import { useSocial } from "../lib/social";
@@ -46,24 +46,26 @@ export default function Messages({ go }: Go) {
             <Pencil size={18} />
           </button>
         </div>
-        <label>
-          <span>Demo</span>
-          <span className="sr-only">Viewing as</span>
-          <select
-            disabled={mutation.isPending}
-            value={d.actor.id}
-            onChange={(e) => {
-              set("");
-              mutation.mutate({ action: "switch", who: e.target.value });
-            }}
-          >
-            {cast.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!publicApp && (
+          <label>
+            <span>Demo</span>
+            <span className="sr-only">Viewing as</span>
+            <select
+              disabled={mutation.isPending}
+              value={d.actor.id}
+              onChange={(e) => {
+                set("");
+                mutation.mutate({ action: "switch", who: e.target.value });
+              }}
+            >
+              {cast.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </header>
       {message && <p role="alert">{message}</p>}
       {!online && <p role="status">Offline. Reconnect to view or send messages.</p>}
@@ -94,15 +96,11 @@ export default function Messages({ go }: Go) {
             revision={d.revision}
             back={() => set("")}
             block={() => {
-              if (confirm("Block this demo friend and remove the conversation for both profiles?"))
+              if (confirm("Block this friend and remove the conversation for both profiles?"))
                 mutation.mutate({ action: "block", who: friend.id });
             }}
             report={() => {
-              if (
-                confirm(
-                  "Flag this profile in the demo? No message text is copied and no real report is sent.",
-                )
-              )
+              if (confirm("Flag this profile? No message text is copied."))
                 mutation.mutate({ action: "report", who: friend.id });
             }}
           />
@@ -110,7 +108,11 @@ export default function Messages({ go }: Go) {
           <div className="dmEmpty">
             <Send size={56} />
             <h2>{d.friends.length ? "Start a conversation" : "No friends yet"}</h2>
-            <p>Use made-up text in these temporary demo chats.</p>
+            <p>
+              {publicApp
+                ? "Choose a friend to start a private conversation."
+                : "Use made-up text in these temporary demo chats."}
+            </p>
             <button type="button" onClick={compose} className="cream">
               {d.friends.length ? "New message" : "Add friends"}
             </button>
@@ -367,7 +369,7 @@ function Thread({
           <summary>Safety</summary>
           <div>
             <button className="outline" type="button" onClick={report}>
-              Flag demo profile
+              Flag profile
             </button>
             <button className="outline" type="button" onClick={block}>
               Block
@@ -376,8 +378,8 @@ function Thread({
         </details>
       </div>
       <p className="dmInfo">
-        Demo only. Messages disappear for both profiles 24 hours after the first recorded view, or
-        after 30 days unseen. The preview can reset sooner.
+        Messages disappear for both profiles 24 hours after the first recorded view, or after 30
+        days unseen.
       </p>
       <div
         className="dmLog"
@@ -430,7 +432,7 @@ function Thread({
           aria-label="Message"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Write a demo message…"
+          placeholder={publicApp ? "Write a message…" : "Write a demo message…"}
           value={text}
           disabled={!ready || busy}
           onChange={(e) => {

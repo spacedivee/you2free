@@ -105,7 +105,7 @@ const action = z.enum([
 export const command = z.strictObject({
   action,
   event: eventAction.optional(),
-  who: z.string().max(12).optional(),
+  who: z.string().max(36).optional(),
   id: z.string().max(48).optional(),
   name: z.string().trim().max(60).optional(),
   description: z.string().trim().max(180).optional(),
@@ -138,6 +138,8 @@ type Notice = {
   read: number | null;
 };
 export type Demo = Book & {
+  people?: typeof cast;
+  sharing?: string[];
   revision: number;
   actor: string;
   profiles: Record<string, Eligibility>;
@@ -155,7 +157,7 @@ export type Demo = Book & {
 const day = 86400000;
 const pair = (a: string, b: string) => [a, b].sort().join("|");
 const direct = (a: string, b: string) => a + ":" + b;
-const profile = (id: string) => cast.find((p) => p.id === id);
+const profile = (s: Demo, id: string) => (s.people ?? cast).find((p) => p.id === id);
 function assert(ok: unknown): asserts ok {
   if (!ok) throw Error("Unavailable");
 }
@@ -165,8 +167,8 @@ function blocked(s: Demo, a: string, b: string) {
 function allowed(s: Demo, a: string, b: string) {
   return (
     a !== b &&
-    !!profile(a) &&
-    !!profile(b) &&
+    !!profile(s, a) &&
+    !!profile(s, b) &&
     s.profiles[a].active &&
     s.profiles[b].active &&
     s.profiles[b].visible &&
@@ -306,12 +308,12 @@ function relation(s: Demo, b: string): z.infer<typeof card>["relation"] {
   const e = s.edges[pair(s.actor, b)];
   return !e ? "none" : e.accepted ? "friends" : e.sender === s.actor ? "outgoing" : "incoming";
 }
-const named = (ids: string[]) => cast.filter((p) => ids.includes(p.id));
+const named = (s: Demo, ids: string[]) => (s.people ?? cast).filter((p) => ids.includes(p.id));
 export function project(s: Demo, now: number): SocialView {
   const a = s.actor;
-  const actor = profile(a);
+  const actor = profile(s, a);
   assert(actor && s.profiles[a].active);
-  const visible = cast.filter((p) => allowed(s, a, p.id));
+  const visible = (s.people ?? cast).filter((p) => allowed(s, a, p.id));
   const cards = visible.map((p) => ({
     ...p,
     sharesWithMe: granted(s, p.id, a),
@@ -332,14 +334,9 @@ export function project(s: Demo, now: number): SocialView {
         !s.profiles[a].approved
       )
         return [];
-      const common = compatible(
-        sample(a),
-        sample(b),
-        s.profiles[a],
-        s.profiles[b],
-        "2027-02-01",
-        true,
-      );
+      const common = s.people
+        ? 0
+        : compatible(sample(a), sample(b), s.profiles[a], s.profiles[b], "2027-02-01", true);
       const mutual = connected.filter((f) => friends(s, f.id, b)).length;
       return common || mutual
         ? [{ p, common, mutual, score: 3 * common + Math.min(5, mutual) }]
@@ -361,11 +358,17 @@ export function project(s: Demo, now: number): SocialView {
         invited,
         transfer: !limited && g.offer === a,
         offered: !limited && owner && !!g.offer,
-        members: limited || invited ? [] : named(g.members),
-        pending: !limited && owner ? named(g.pending.filter((id) => canInvite(s, g, id))) : [],
+        members: limited || invited ? [] : named(s, g.members),
+        pending:
+          !limited && owner
+            ? named(
+                s,
+                g.pending.filter((id) => canInvite(s, g, id)),
+              )
+            : [],
         eligible:
           !limited && owner
-            ? cast.filter((p) => canInvite(s, g, p.id) && !g.pending.includes(p.id))
+            ? (s.people ?? cast).filter((p) => canInvite(s, g, p.id) && !g.pending.includes(p.id))
             : [],
       };
     });
@@ -385,7 +388,7 @@ export function project(s: Demo, now: number): SocialView {
     classmates: ranked
       .filter((x) => x.common)
       .map(({ p }) => ({ ...p, reason: "You may share a class" })),
-    blocked: cast.filter((p) => s.blocks.includes(direct(a, p.id))),
+    blocked: (s.people ?? cast).filter((p) => s.blocks.includes(direct(a, p.id))),
     groups,
     inbox: s.inbox
       .filter((n) => n.recipient === a && live(s, n, now))
@@ -395,7 +398,7 @@ export function project(s: Demo, now: number): SocialView {
         source: n.source,
         created: n.created,
         read: n.read !== null,
-        actor: profile(n.actor) ?? actor,
+        actor: profile(s, n.actor) ?? actor,
         group: groups.find((g) => g.id === n.source)?.name ?? "",
       })),
   };
@@ -406,7 +409,7 @@ function groupAction(s: Demo, c: Command, now: number) {
     action = c.action;
   const g = s.groups.find((x) => x.id === c.id);
   if (action === "create") {
-    assert(c.name && s.groups.length < 12);
+    assert(c.name && s.groups.filter((g) => g.owner === a).length < 12);
     s.groups.push({
       id: crypto.randomUUID(),
       owner: a,
@@ -522,13 +525,13 @@ export function applySocial(old: Demo, input: z.infer<typeof envelope>, now: num
       break;
     }
     case "switch":
-      assert(profile(b) && s.profiles[b].active);
+      assert(profile(s, b) && s.profiles[b].active);
       s.actor = b;
       s.search = "";
       break;
     case "lookup":
       s.search =
-        cast.find(
+        (s.people ?? cast).find(
           (person) =>
             person.username === (c.name ?? "").toLowerCase().replace(/^@/, "") &&
             allowed(s, a, person.id),
@@ -564,7 +567,7 @@ export function applySocial(old: Demo, input: z.infer<typeof envelope>, now: num
     case "remove":
     case "accept":
     case "decline": {
-      assert(a !== b && profile(b));
+      assert(a !== b && profile(s, b));
       if (action === "unblock") {
         s.blocks = s.blocks.filter((x) => x !== direct(a, b));
         break;
@@ -642,7 +645,11 @@ export function applySocial(old: Demo, input: z.infer<typeof envelope>, now: num
   return s;
 }
 export function granted(s: Demo, from: string, to: string) {
-  return friends(s, from, to) && !!s.grants?.includes(direct(from, to));
+  return (
+    (!s.sharing || s.sharing.includes(from)) &&
+    friends(s, from, to) &&
+    !!s.grants?.includes(direct(from, to))
+  );
 }
 export function selectable(s: Demo, group: string, grants: ReadonlySet<string>) {
   const g = s.groups.find((x) => x.id === group);

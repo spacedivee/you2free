@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { stale } from "../../../shared/events";
 import { emptySections, type SectionId, type Sections, sections } from "../../../shared/sections";
-import { request } from "../lib/api";
+import { publicApp, request } from "../lib/api";
 import { local } from "../lib/preview";
 import { useSocial } from "../lib/social";
 
@@ -180,7 +180,7 @@ export function Add({ go }: { go: Go }) {
             </button>
           ))}
           {!pending.length && !groups.length && !incoming.length && <p>No pending invites.</p>}
-          <p className="sampleNote">Invites use sample profiles.</p>
+          {!publicApp && <p className="sampleNote">Invites use sample profiles.</p>}
         </>
       )}
     </div>

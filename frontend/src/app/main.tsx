@@ -26,7 +26,8 @@ import { type Edit, nextStep } from "../../../shared/setup";
 import { Account } from "../features/Account";
 import { Add, useEnabledSections } from "../features/Add";
 import { Rail, Setup } from "../features/Setup";
-import { ApiError } from "../lib/api";
+import { SignIn } from "../features/SignIn";
+import { ApiError, publicApp } from "../lib/api";
 import { createCache } from "../lib/cache";
 import { changePhoto, exitPreview, local, privateAccount, read, save, start } from "../lib/preview";
 import { useSync } from "../lib/sync";
@@ -183,7 +184,8 @@ function Guest() {
   async function leave() {
     if (!discard() || mutation.isPending) return;
     try {
-      await exitPreview();
+      if (publicApp) await client.cancelQueries();
+      const legacy = await exitPreview();
       if (local) {
         const channel = new BroadcastChannel("youfree-local-exit");
         channel.postMessage("exit");
@@ -194,11 +196,20 @@ function Guest() {
       close(true);
       client.clear();
       history.replaceState(null, "", "/exit");
-      if (privateAccount) location.replace("/cdn-cgi/access/logout");
+      if (publicApp)
+        location.replace(
+          legacy
+            ? "https://" +
+                location.hostname.replace("you2free-app.", "you2free-private.") +
+                "/cdn-cgi/access/logout"
+            : "/exit",
+        );
+      else if (privateAccount) location.replace("/cdn-cgi/access/logout");
     } catch {
-      notify("Couldn’t close the preview. Please retry.");
+      notify("Couldn’t sign out. Please retry.");
     }
   }
+  if (publicApp && (closed || expired)) return <SignIn />;
   if (closed || expired)
     return (
       <Notice title={privateAccount ? "Session ended" : "Preview ended"}>
@@ -401,7 +412,7 @@ function Guest() {
             {privateAccount
               ? paused
                 ? "Sync paused. Check your connection or reload to sign in again."
-                : "Private account · Saved changes sync across devices. Friends and chats use sample profiles."
+                : "Saved changes sync across devices."
               : local
                 ? "Local preview · Saved on this device for up to 24 hours."
                 : "Private preview · Changes reset when you reload or exit."}

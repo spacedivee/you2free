@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { type Command, cast, type SocialView } from "../../../shared/social";
+import { publicApp } from "../lib/api";
 import { useCounts, useHints } from "../lib/messages";
 import { useRefresh, useSocial } from "../lib/social";
 import { Portrait } from "./Circle";
@@ -43,8 +44,8 @@ export function Inbox({ go }: Go) {
     <button
       type="button"
       className="inbox-link"
-      title="Fictional demo inbox"
-      aria-label={"Demo inbox, " + count + " unread"}
+      title={publicApp ? "Activity" : "Fictional demo inbox"}
+      aria-label={(publicApp ? "Activity, " : "Demo inbox, ") + count + " unread"}
       onClick={() => go("/inbox")}
     >
       <Bell size={19} />
@@ -73,7 +74,7 @@ function Safety({ p, run }: { p: Person; run: Run }) {
     <details className="safe">
       <summary>Safety</summary>
       <button type="button" className="text" onClick={() => run({ action: "report", who: p.id })}>
-        Report in demo
+        {publicApp ? "Flag profile" : "Report in demo"}
       </button>
       <button
         type="button"
@@ -103,7 +104,7 @@ function PersonRow({ p, run, source }: { p: Card; run: Run; source?: Command["so
               if (
                 p.sharingTo ||
                 confirm(
-                  "Share this fictional profile’s exact free and busy times with " +
+                  "Share your exact free and busy times with " +
                     p.name +
                     "? Your personal calendar stays private.",
                 )
@@ -111,7 +112,13 @@ function PersonRow({ p, run, source }: { p: Card; run: Run; source?: Command["so
                 run({ action: "share", who: p.id, enabled: !p.sharingTo });
             }}
           >
-            {p.sharingTo ? "Stop demo sharing" : "Share demo availability"}
+            {publicApp
+              ? p.sharingTo
+                ? "Stop sharing"
+                : "Share availability"
+              : p.sharingTo
+                ? "Stop demo sharing"
+                : "Share demo availability"}
           </button>
         )}
         {p.relation === "friends" ? (
@@ -361,7 +368,7 @@ function GroupRow({ g, d, run }: { g: Group; d: SocialView; run: Run }) {
             </button>
             <button type="button" className="bare" onClick={() => send("reportGroup")}>
               <Flag size={14} />
-              Report in demo
+              {publicApp ? "Flag profile" : "Report in demo"}
             </button>
           </div>
         </>
@@ -392,7 +399,9 @@ function Content({ path, d, run, go }: Go & { path: string; d: SocialView; run: 
     return (
       <>
         <p>
-          Look up an exact demo username. Try <strong>@sam.s</strong>.
+          {publicApp
+            ? "Search by exact username. Both people need Profile visibility enabled in Settings."
+            : "Look up an exact demo username. Try @sam.s."}
         </p>
         <form
           className="lookup"
@@ -429,7 +438,7 @@ function Content({ path, d, run, go }: Go & { path: string; d: SocialView; run: 
         )}
         <h2>Your friends</h2>
         {rows(d.friends.filter((p) => !searched || p.id !== d.found?.id))}
-        {!d.friends.length && <p>Add someone by username or explore Suggestions.</p>}
+        {!d.friends.length && <p>Add someone by username.</p>}
         {!!d.blocked.length && (
           <details>
             <summary>Blocked profiles</summary>
@@ -553,6 +562,8 @@ function Content({ path, d, run, go }: Go & { path: string; d: SocialView; run: 
         ))}
       </>
     );
+  if (publicApp && ["/classmates", "/suggestions"].includes(path))
+    return <p>Use Friends to find people by username.</p>;
   if (path === "/classmates")
     return (
       <>
@@ -600,7 +611,7 @@ export default function Social({ path, go }: Go & { path: string }) {
     return (
       <div className="social">
         <p role="alert">
-          Couldn’t load the demo.{" "}
+          Couldn’t load your connections.{" "}
           <button type="button" className="text" onClick={() => query.refetch()}>
             Retry
           </button>
@@ -620,9 +631,13 @@ export default function Social({ path, go }: Go & { path: string }) {
       onSuccess: () =>
         inform(
           c.action.startsWith("report")
-            ? "Report recorded in this simulation only. No moderator was contacted."
+            ? publicApp
+              ? "Flag saved. No automatic review."
+              : "Report recorded in this simulation only. No moderator was contacted."
             : c.action === "send"
-              ? "Request sent in the demo."
+              ? publicApp
+                ? "Friend request sent."
+                : "Request sent in the demo."
               : c.action === "block"
                 ? "Profile blocked."
                 : c.action === "unblock"
@@ -633,50 +648,54 @@ export default function Social({ path, go }: Go & { path: string }) {
   }
   return (
     <div className="social" data-activity={path === "/inbox"}>
-      <div className="demo-top">
-        <div>
-          <span className="demo-label">Fictional demo</span>
-          <p>Switch profiles to try both sides. No real people are contacted.</p>
+      {!publicApp && (
+        <div className="demo-top">
+          <div>
+            <span className="demo-label">Fictional demo</span>
+            <p>Switch profiles to try both sides. No real people are contacted.</p>
+          </div>
+          <label>
+            Viewing as
+            <select
+              value={d.actor.id}
+              disabled={mutation.isPending}
+              onChange={(ev) => run({ action: "switch", who: ev.target.value })}
+            >
+              {cast.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} · @{p.username}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-        <label>
-          Viewing as
-          <select
-            value={d.actor.id}
-            disabled={mutation.isPending}
-            onChange={(ev) => run({ action: "switch", who: ev.target.value })}
-          >
-            {cast.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} · @{p.username}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      )}
       <div className="social-layout">
         <aside aria-label="Connections">
-          {sections.map(([url, title, Icon]) => {
-            const count =
-              url === "/requests"
-                ? d.requests.filter((p) => p.relation === "incoming").length
-                : url === "/inbox"
-                  ? d.inbox.filter((n) => !n.read).length
-                  : url === "/groups"
-                    ? d.groups.filter((g) => g.invited || g.transfer).length
-                    : 0;
-            return (
-              <button
-                type="button"
-                key={url}
-                aria-current={path === url ? "page" : undefined}
-                onClick={() => go(url)}
-              >
-                <Icon size={18} />
-                {title}
-                {count > 0 && <span>{count > 99 ? "99+" : count}</span>}
-              </button>
-            );
-          })}
+          {sections
+            .filter(([url]) => !publicApp || !["/classmates", "/suggestions"].includes(url))
+            .map(([url, title, Icon]) => {
+              const count =
+                url === "/requests"
+                  ? d.requests.filter((p) => p.relation === "incoming").length
+                  : url === "/inbox"
+                    ? d.inbox.filter((n) => !n.read).length
+                    : url === "/groups"
+                      ? d.groups.filter((g) => g.invited || g.transfer).length
+                      : 0;
+              return (
+                <button
+                  type="button"
+                  key={url}
+                  aria-current={path === url ? "page" : undefined}
+                  onClick={() => go(url)}
+                >
+                  <Icon size={18} />
+                  {title}
+                  {count > 0 && <span>{count > 99 ? "99+" : count}</span>}
+                </button>
+              );
+            })}
         </aside>
         <section>
           {path === "/inbox" && (

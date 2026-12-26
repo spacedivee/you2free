@@ -62,7 +62,9 @@ export type Draft = {
 };
 export function authorize(s: Demo, q: Comparison) {
   if (s.revision !== q.revision || !s.profiles[s.actor]?.active) return null;
-  const permitted = new Set(cast.filter((p) => granted(s, p.id, s.actor)).map((p) => p.id));
+  const permitted = new Set(
+    (s.people ?? cast).filter((p) => granted(s, p.id, s.actor)).map((p) => p.id),
+  );
   const selection = q.selection;
   if ("groupId" in selection) {
     const g = s.groups.find((x) => x.id === selection.groupId);

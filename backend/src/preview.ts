@@ -11,11 +11,12 @@ import { timetable } from "./repositories/academic";
 import { calendar } from "./repositories/calendar";
 import { compare } from "./repositories/compare";
 import { messages } from "./repositories/messages";
+import { compareAccounts, connections, network } from "./repositories/network";
 import { persist, readViewer } from "./repositories/preview";
 import { social } from "./repositories/social";
 import { changeImage, cleanMedia, serveImage } from "./services/avatar";
 
-export function workspace(account?: string) {
+export function workspace(account?: string, person?: string) {
   const app = new Hono<{ Bindings: Env }>();
   const prefix = "/api/v1/preview";
   const cookie = "yf_preview";
@@ -45,6 +46,10 @@ export function workspace(account?: string) {
     let owner = account ?? getCookie(c, cookie);
     if (account) {
       if (route === "/start" && method === "POST") {
+        if (person)
+          await c.env.DB.prepare(
+            "INSERT OR IGNORE INTO preview_viewer(id,expires,updated) VALUES('network',9007199254740991,0)",
+          ).run();
         await c.env.DB.prepare(
           "INSERT OR IGNORE INTO preview_viewer(id,expires,updated) VALUES (?,?,?)",
         )
@@ -62,6 +67,14 @@ export function workspace(account?: string) {
             .bind(account)
             .first();
         if (!stamp) throw new Rejection("unauthenticated");
+        if (person) {
+          const updates = await c.env.DB.prepare(
+            "SELECT (SELECT version FROM preview_social WHERE owner='network') social,max(seq) latest,max(seen) seen FROM preview_dm WHERE owner='network' AND (sender=? OR recipient=?)",
+          )
+            .bind(person, person)
+            .first();
+          return c.json({ stamp: JSON.stringify([stamp, updates]) });
+        }
         return c.json({ stamp: JSON.stringify(stamp) });
       }
       if (route === "/exit" || route === "/me/profile/image" || route.startsWith("/avatars/"))
@@ -120,15 +133,25 @@ export function workspace(account?: string) {
     }
     if (route === "/availability/compare" && method === "POST") {
       if (nextStep(state)) throw new Rejection("forbidden");
-      return c.json(await compare(c.env.DB, owner, req, state.version));
+      return c.json(
+        person
+          ? await compareAccounts(c.env.DB, person, req)
+          : await compare(c.env.DB, owner, req, state.version),
+      );
     }
     if (route === "/messages" && method === "POST") {
       if (nextStep(state)) throw new Rejection("forbidden");
-      return c.json(await messages(c.env.DB, owner, req));
+      return c.json(
+        person
+          ? await messages(c.env.DB, "network", req, (await network(c.env.DB, person)).graph)
+          : await messages(c.env.DB, owner, req),
+      );
     }
     if (route === "/me/social") {
       if (nextStep(state)) throw new Rejection("forbidden");
-      return c.json(await social(c.env.DB, owner, req));
+      return c.json(
+        person ? await connections(c.env.DB, person, req) : await social(c.env.DB, owner, req),
+      );
     }
     if (route === "/me/academic") {
       if (nextStep(state)) throw new Rejection("forbidden");
@@ -136,7 +159,14 @@ export function workspace(account?: string) {
     }
     if (route === "/me/calendar") {
       if (nextStep(state)) throw new Rejection("forbidden");
-      return c.json(await calendar(c.env.DB, owner, req));
+      return c.json(
+        await calendar(
+          c.env.DB,
+          owner,
+          req,
+          person && method === "GET" ? (await network(c.env.DB, person)).graph : undefined,
+        ),
+      );
     }
     if (route === "/exit" && method === "POST") {
       await c.env.DB.batch([

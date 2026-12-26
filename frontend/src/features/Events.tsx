@@ -3,12 +3,12 @@ import { useState } from "react";
 import { add, inZone, overlaps } from "../../../shared/calendar";
 import { type EventAction, type Letter, stale } from "../../../shared/events";
 import { cast, type SocialView } from "../../../shared/social";
+import { publicApp } from "../lib/api";
 import { loadCalendar } from "../lib/schedule";
 import { useSocial } from "../lib/social";
 import { Preview } from "./EventEditor";
 import "./events.css";
 
-const name = (id: string) => cast.find((p) => p.id === id)?.name;
 const tabs = ["Upcoming", "Hosted", "Invitations", "Past", "History"] as const;
 type Tab = (typeof tabs)[number];
 function status(e: Letter, m: Letter["self"]) {
@@ -97,6 +97,8 @@ function Dashboard({
   message: string;
 }) {
   const now = Date.now();
+  const name = (id: string) =>
+    (publicApp ? d.friends : cast).find((p) => p.id === id)?.name ?? "Former friend";
   const [tab, select] = useState<Tab | "All">(() =>
     new URLSearchParams(location.search).get("tab") === "invites" ? "Invitations" : "All",
   );
@@ -114,7 +116,10 @@ function Dashboard({
     <div className="finder events">
       <header>
         <div>
-          <span className="kicker">Fictional demo · {d.actor.name}</span>
+          <span className="kicker">
+            {!publicApp && "Fictional demo · "}
+            {d.actor.name}
+          </span>
           <h1 tabIndex={-1}>Events</h1>
         </div>
         <button type="button" className="primary" onClick={() => set({ revision: d.revision })}>
@@ -123,16 +128,18 @@ function Dashboard({
         </button>
       </header>
       <div className="eventTools">
-        <label>
-          Viewing as
-          <select value={d.actor.id} disabled={busy} onChange={(e) => goRole(e.target.value)}>
-            {cast.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!publicApp && (
+          <label>
+            Viewing as
+            <select value={d.actor.id} disabled={busy} onChange={(e) => goRole(e.target.value)}>
+              {cast.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           <input
             type="checkbox"
@@ -170,7 +177,7 @@ function Dashboard({
         <div className="findEmpty">
           <Mail size={44} />
           <h2>No events here yet</h2>
-          <p>Start a plan or switch demo profiles to review an invitation.</p>
+          <p>New invitations and plans will appear here.</p>
         </div>
       )}
       {list.slice(0, page).map((e) => {

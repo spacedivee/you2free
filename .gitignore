@@ -11,3 +11,5 @@ playwright-report/
 .staging.json
 .private.json
 coverage/
+.accounts.json
+.bridge.json

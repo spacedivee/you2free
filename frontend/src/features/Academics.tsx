@@ -17,6 +17,7 @@ import { add, date, overlaps, resolveCalendar, today } from "../../../shared/cal
 import { campus } from "../../../shared/catalog";
 import { School } from "../components/School";
 import { useAcademic } from "../lib/academic";
+import { publicApp } from "../lib/api";
 import { Scan } from "./Scan";
 import "./calendar.css";
 import "./academics.css";
@@ -446,10 +447,12 @@ export default function Academics({
         <div>
           <h1 tabIndex={-1}>My classes</h1>
           <p>
-            Private CEGEP timetable ·{" "}
-            <button type="button" className="text" onClick={() => go("/classmates")}>
-              Classmates demo
-            </button>
+            Private CEGEP timetable{" "}
+            {!publicApp && (
+              <button type="button" className="text" onClick={() => go("/classmates")}>
+                Classmates demo
+              </button>
+            )}
           </p>
         </div>
         <button type="button" className="primary" onClick={create}>
@@ -733,11 +736,7 @@ export default function Academics({
                     type="button"
                     className="outline"
                     onClick={() => {
-                      if (
-                        confirm(
-                          "Retire this semester? The preview will keep its records read only.",
-                        )
-                      )
+                      if (confirm("Retire this semester? Its records will become read only."))
                         void replace({ ...t, successor: next.id });
                     }}
                   >

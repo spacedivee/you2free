@@ -56,7 +56,7 @@ export function useSocial() {
   const error = mutation.error;
   const message =
     error instanceof ApiError && error.status === 412
-      ? "This demo changed in another tab. Check the updated view."
+      ? "Your connections changed. Check the updated view."
       : (error instanceof ApiError && error.status === 429) ||
           (error instanceof Error && error.message === "Limited")
         ? "Too many attempts. Wait a minute and try again."

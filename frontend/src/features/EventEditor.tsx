@@ -3,6 +3,7 @@ import { add, inZone, overlaps, wall } from "../../../shared/calendar";
 import type { Letter } from "../../../shared/events";
 import type { Draft } from "../../../shared/planner";
 import { cast, type SocialView } from "../../../shared/social";
+import { publicApp } from "../lib/api";
 import { loadCalendar } from "../lib/schedule";
 import { useSocial } from "../lib/social";
 import "./findTime.css";
@@ -28,9 +29,11 @@ export function Preview({
   const { mutation, message } = useSocial();
   const [problem, setProblem] = useState("");
   const [conflict, setConflict] = useState("");
-  const friends = cast.filter(
-    (p) => d.friends.some((f) => f.id === p.id) || initial.participantIds.includes(p.id),
-  );
+  const friends = publicApp
+    ? d.friends
+    : cast.filter(
+        (p) => d.friends.some((f) => f.id === p.id) || initial.participantIds.includes(p.id),
+      );
   const { start, end, zone } = item;
   const eventId = existing?.id;
   useEffect(() => {
@@ -117,7 +120,12 @@ export function Preview({
   return (
     <dialog ref={dialog} aria-labelledby="draftHeading" onCancel={close}>
       <h2 id="draftHeading">{existing ? "Edit event" : "Unsaved draft"}</h2>
-      <p>Hosting as {d.actor.name}. Use fictional details only. Invitations stay in this demo.</p>
+      <p>
+        Hosting as {d.actor.name}.{" "}
+        {publicApp
+          ? "Invitations will be sent to the friends you select."
+          : "Use fictional details only. Invitations stay in this demo."}
+      </p>
       <label>
         Title
         <input

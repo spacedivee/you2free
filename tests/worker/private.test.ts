@@ -70,7 +70,94 @@ test("separate Access sessions sync and reject stale edits without a guest cooki
     expect((await call(b, "me/profile", "PATCH", "Old")).status).toBe(412);
     expect((await call(a, "exit")).status).toBe(403);
     expect(await (await call(b)).json()).toMatchObject({ name: "Robin", profileVersion: 2 });
+    const host = "you2free-app.example.workers.dev";
+    const publicApp = new Miniflare(
+      convertV4MiniflareOptions({
+        modules: true,
+        scriptPath: "dist/test-only/accounts.js",
+        compatibilityDate: "2026-12-17",
+        d1Databases: ["DB"],
+        bindings: { HOST: host, LEGACY: HOST, TARGET: "accounts" },
+        ratelimits: { AUTH_LIMIT: { namespace_id: "17", simple: { limit: 30, period: 60 } } },
+      }),
+    );
+    try {
+      await mf.setOptions(
+        convertV4MiniflareOptions({
+          modules: true,
+          scriptPath: "dist/test-only/private.js",
+          compatibilityDate: "2026-12-17",
+          d1Databases: ["DB"],
+          bindings: { HOST, ISSUER, AUD, OWNER_EMAIL, TARGET: "private", PUBLIC_HOST: host },
+          outboundService: async () =>
+            WorkerResponse.json({ keys: [{ ...jwk, kid: "test", alg: "RS256" }] }),
+        }),
+      );
+      const start = await publicApp.dispatchFetch("https://" + host + "/existing", {
+        redirect: "manual",
+      });
+      const bridge = await mf.dispatchFetch(start.headers.get("location")!, {
+        redirect: "manual",
+        headers: { "Cf-Access-Jwt-Assertion": a },
+      });
+      expect(bridge.status).toBe(302);
+      const target = bridge.headers.get("location")!;
+      const db2 = await publicApp.getD1Database("DB");
+      for (const file of readdirSync("database/preview").sort()) {
+        await db2.batch(
+          readFileSync("database/preview/" + file, "utf8")
+            .split(";")
+            .filter((x) => x.trim())
+            .map((x) => db2.prepare(x)),
+        );
+      }
+      for (const table of ["yf_nonce", "preview_viewer"]) {
+        const { results } = await (await mf.getD1Database("DB"))
+          .prepare("SELECT * FROM " + table)
+          .all();
+        for (const row of results)
+          await db2
+            .prepare(
+              "INSERT OR REPLACE INTO " +
+                table +
+                " VALUES(" +
+                Object.keys(row)
+                  .map(() => "?")
+                  .join(",") +
+                ")",
+            )
+            .bind(...Object.values(row))
+            .run();
+      }
+      const finish = () =>
+        publicApp.dispatchFetch(target, {
+          redirect: "manual",
+          headers: { cookie: start.headers.get("set-cookie")!.split(";")[0] },
+        });
+      const ret = await finish();
+      expect(ret.status).toBe(302);
+      expect((await finish()).status).toBe(401);
+      const cookie = ret.headers
+        .getSetCookie()
+        .find((x) => x.startsWith("__Host-yf="))!
+        .split(";")[0];
+      const person = await publicApp
+        .dispatchFetch("https://" + host + "/api/auth/me", { headers: { cookie } })
+        .then((r) => r.json() as Promise<{ person: string }>);
+      const view = await publicApp.dispatchFetch("https://" + host + "/api/v1/preview/start", {
+        method: "POST",
+        headers: {
+          cookie,
+          origin: "https://" + host,
+          "X-YouFree-Account": person.person,
+          "X-YouFree-Preview": "local",
+        },
+      });
+      expect(await view.json()).toMatchObject({ name: "Robin" });
+    } finally {
+      await publicApp.dispose();
+    }
   } finally {
     await mf.dispose();
   }
-}, 20000);
+}, 45000);

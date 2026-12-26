@@ -11,6 +11,7 @@ import {
 import { useState } from "react";
 import { add, today } from "../../../shared/calendar";
 import type { SocialView } from "../../../shared/social";
+import { publicApp } from "../lib/api";
 import { compare } from "../lib/compare";
 
 type Person = SocialView["actor"];
@@ -273,7 +274,7 @@ export function Circle(props: Props) {
         </>
       )}
 
-      <p className="sampleNote">Sample profiles · {d.actor.name}’s connections</p>
+      {!publicApp && <p className="sampleNote">Sample profiles · {d.actor.name}’s connections</p>}
     </section>
   );
 }
