@@ -72,7 +72,14 @@ export default function Calendar({
     window.innerWidth < 740 ? "Agenda" : requested ? "Week" : "Month",
   );
   const [filter, show] = useState("");
-  const [editing, edit] = useState<Selection>();
+  const [editing, edit] = useState<Selection | undefined>(() =>
+    new URLSearchParams(location.search).get("new") === "1" ? { day: selected } : undefined,
+  );
+  useEffect(() => {
+    const begin = () => edit({ day: selected });
+    window.addEventListener("yf-new-event", begin);
+    return () => window.removeEventListener("yf-new-event", begin);
+  }, [selected]);
   const client = useQueryClient();
   const online = useOnline() || !local;
   const month = selected.slice(0, 7) + "-01";

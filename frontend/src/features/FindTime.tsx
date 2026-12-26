@@ -4,9 +4,9 @@ import { add, inZone, type Span, today } from "../../../shared/calendar";
 import { allowedHours, comparison, type Draft, type Report } from "../../../shared/planner";
 import type { Snapshot } from "../../../shared/setup";
 import type { SocialView } from "../../../shared/social";
-import { Landscape } from "../components/Landscape";
 import { compare } from "../lib/compare";
 import { useSocial } from "../lib/social";
+import { Circle } from "./Circle";
 import { Preview } from "./EventEditor";
 import "./findTime.css";
 
@@ -33,10 +33,19 @@ function label(span: Span, zone: string) {
 export default function FindTime({ s, go }: Props) {
   const { query } = useSocial();
   const d = query.data;
+  const ready = !!d;
+  useEffect(() => {
+    if (ready && location.hash === "#planner") document.getElementById("planner")?.scrollIntoView();
+  }, [ready]);
+  const [choice, choose] = useState<{ id?: string; group?: string; seq: number }>({ seq: 0 });
+  function plan(id?: string, group?: string) {
+    if (id || group) choose({ id, group, seq: choice.seq + 1 });
+    document.getElementById("planner")?.scrollIntoView({ block: "start" });
+  }
   return (
     <div className="finder">
-      <div className="findHero">
-        <Landscape />
+      {d && !query.isError && <Circle d={d} zone={s.timezone ?? "UTC"} go={go} plan={plan} />}
+      <div className="findHero" id="planner">
         <span className="kicker">Welcome, {s.name}</span>
         <h1 tabIndex={-1}>Find Time</h1>
         <p>Compare schedules and pick a time together.</p>
@@ -44,7 +53,8 @@ export default function FindTime({ s, go }: Props) {
       {d && !query.isError ? (
         <Planner
           go={go}
-          key={d.actor.id + d.revision + s.version}
+          key={d.actor.id + d.revision + s.version + ":" + choice.seq}
+          initial={choice}
           d={d}
           zone={s.timezone ?? "UTC"}
         />
@@ -71,10 +81,20 @@ export default function FindTime({ s, go }: Props) {
   );
 }
 
-function Planner({ d, zone, go }: { d: SocialView; zone: string; go: Props["go"] }) {
+function Planner({
+  d,
+  zone,
+  go,
+  initial,
+}: {
+  initial: { id?: string; group?: string };
+  d: SocialView;
+  zone: string;
+  go: Props["go"];
+}) {
   const friends = d.friends.filter((f) => f.sharesWithMe);
-  const [ids, setIds] = useState<string[]>([]);
-  const [group, setGroup] = useState("");
+  const [ids, setIds] = useState<string[]>(initial.id ? [initial.id] : []);
+  const [group, setGroup] = useState(initial.group ?? "");
   const [start, setStart] = useState(() => today(zone));
   const [end, setEnd] = useState(() => add(start, 6));
   const [duration, setDuration] = useState("60");

@@ -17,7 +17,7 @@
   min-width: 20px;
   border-radius: 20px;
   background: var(--accent);
-  color: white;
+  color: #151412;
   text-align: center;
 }
 .inbox-link span {
@@ -56,18 +56,18 @@
   align-items: center;
 }
 .demo-top {
-  background: #124e43;
-  color: white;
+  background: var(--surface);
+  color: var(--ink);
   justify-content: space-between;
   padding: 26px 36px;
   flex-wrap: wrap;
 }
 .demo-top p {
-  color: #d8efe6;
+  color: var(--ink);
   margin-top: 7px;
 }
 .demo-label {
-  color: #d0f3ab;
+  color: var(--ink);
   font-weight: 720;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -85,8 +85,8 @@
 .social .lookup label {
   padding: 10px 12px;
   min-height: 44px;
-  border: 1px solid #abc4b9;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--card);
   border-radius: 11px;
   min-width: 0;
   max-width: 100%;
@@ -102,7 +102,7 @@
 .social aside {
   padding: 26px 18px;
   border-right: 1px solid var(--line);
-  background: #f9fbfa;
+  background: #222226;
 }
 .social aside button {
   width: 100%;
@@ -112,7 +112,7 @@
   min-height: 46px;
   margin-bottom: 4px;
   padding: 10px 14px;
-  color: #48625c;
+  color: var(--ink);
   font-size: 0.94rem;
 }
 .social aside [aria-current],
@@ -161,8 +161,8 @@
 .social .callout {
   width: 100%;
   border-radius: 12px;
-  background: #e8f5ed;
-  color: #124e43;
+  background: #302e2a;
+  color: var(--ink);
   padding: 16px;
   margin: 18px 0;
   font-weight: 640;
@@ -186,19 +186,19 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #dcf0e9;
+  background: #302e2a;
   font-weight: 700;
-  color: #19564b;
+  color: var(--ink);
 }
 .identity [data-person="p2"],
 .identity [data-person="p5"] {
-  background: #ffe7cd;
-  color: #834720;
+  background: #422f24;
+  color: #ffc994;
 }
 .identity [data-person="p3"],
 .identity [data-person="p6"] {
-  background: #e8e6ff;
-  color: #52468a;
+  background: #35304c;
+  color: #dbceff;
 }
 .identity small {
   display: block;

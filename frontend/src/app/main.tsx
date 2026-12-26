@@ -2,16 +2,21 @@ import { QueryClientProvider, useMutation, useQuery } from "@tanstack/react-quer
 import {
   ArrowRight,
   CalendarDays,
+  ChevronLeft,
   Clock3,
   GraduationCap,
+  House,
   LogOut,
   Mail,
   MessageCircle,
+  Plus,
   RotateCcw,
+  Send,
   Settings,
   ShieldCheck,
   UserRound,
   Users,
+  X,
 } from "lucide-react";
 import {
   Component,
@@ -26,8 +31,8 @@ import {
 import { createRoot } from "react-dom/client";
 import { type Edit, nextStep } from "../../../shared/setup";
 
-import { Avatar } from "../components/Photo";
-import { Rail, Setup, Summary } from "../features/Setup";
+import { Account } from "../features/Account";
+import { Rail, Setup } from "../features/Setup";
 import { ApiError } from "../lib/api";
 import { createCache } from "../lib/cache";
 import { changePhoto, exitPreview, local, privateAccount, read, save, start } from "../lib/preview";
@@ -35,6 +40,7 @@ import { useSync } from "../lib/sync";
 import { pages, resolve } from "./routes";
 import { Status } from "./Status";
 import "./style.css";
+import "./night.css";
 
 const Messages = lazy(() => import("../features/Messages"));
 const Events = lazy(() => import("../features/Events"));
@@ -49,18 +55,7 @@ const status = location.pathname === "/status" || location.pathname === "/status
 function Logo() {
   return (
     <span className="brand">
-      <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
-        <rect width="40" height="40" rx="13" fill="currentColor" />
-        <path
-          d="M10 12Q20 15 20 29Q20 15 30 12"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="4.7"
-          strokeLinecap="round"
-        />
-        <circle cx="20" cy="10" r="3.2" fill="#cded95" />
-      </svg>
-      YouFree
+      YouFree<span>.</span>
     </span>
   );
 }
@@ -92,8 +87,10 @@ class Boundary extends Component<{ children: ReactNode }, { error: boolean }> {
 }
 function Guest() {
   const [path, setPath] = useState(location.pathname);
+  const [search, setSearch] = useState(location.search);
   const [closed, close] = useState(path === "/exit");
   const [message, notify] = useState("");
+  const sheet = useRef<HTMLDialogElement>(null);
   const dirty = useRef(false);
   const begun = useRef(false);
   const session = useQuery({
@@ -130,8 +127,13 @@ function Guest() {
     if (mutation.isPending && dirty.current) return;
     if (!discard()) return;
     dirty.current = false;
+    if (url === "/calendar?new=1" && path === "/calendar") {
+      window.dispatchEvent(new Event("yf-new-event"));
+      return;
+    }
     history[replace ? "replaceState" : "pushState"](null, "", url);
     setPath(location.pathname);
+    setSearch(location.search);
   }
   useEffect(() => {
     if (!target || closed) return;
@@ -159,6 +161,7 @@ function Guest() {
       }
       dirty.current = false;
       setPath(location.pathname);
+      setSearch(location.search);
     };
     const unload = (e: BeforeUnloadEvent) => {
       if (dirty.current) e.preventDefault();
@@ -243,62 +246,65 @@ function Guest() {
   };
   const showHome = route.id === "home";
   const editPage = route.id === "edit";
+  const compact =
+    route.id === "profile" ||
+    route.id === "settings" ||
+    route.id === "messages" ||
+    route.path === "/inbox";
+  const tools = (
+    <div className="capsule">
+      <Suspense fallback={null}>
+        <Inbox go={go} />
+      </Suspense>
+      <a
+        href="/messages"
+        aria-label="Messages"
+        onClick={(e) => {
+          e.preventDefault();
+          go("/messages");
+        }}
+      >
+        <Send size={21} />
+      </a>
+    </div>
+  );
   return (
     <div className="workspace">
       <a href="#content" className="skip">
         Skip to content
       </a>
-      <header className="top">
-        <div>
-          <Logo />
-          <span className="badge">{privateAccount ? "My account" : "Guest preview"}</span>
-        </div>
-        {!setup && !nextStep(s) && (
-          <nav aria-label="Main">
-            {pages.map(({ path: url, title, id }, index) => {
-              const Icon = [
-                Clock3,
-                CalendarDays,
-                GraduationCap,
-                Mail,
-                Users,
-                MessageCircle,
-                UserRound,
-                Settings,
-              ][index];
-              return (
-                <a
-                  key={id}
-                  href={url}
-                  aria-current={
-                    route.id === id ||
-                    (route.id === "edit" &&
-                      id === (route.step === "profile" ? "profile" : "settings"))
-                      ? "page"
-                      : undefined
-                  }
-                  onClick={(e) => {
-                    e.preventDefault();
-                    go(url);
-                  }}
-                >
-                  <Icon size={17} />
-                  {title}
-                </a>
-              );
-            })}
-          </nav>
-        )}
-        {!setup && !nextStep(s) && (
-          <Suspense fallback={null}>
-            <Inbox go={go} />
-          </Suspense>
-        )}
-        <button type="button" className="bare exit" disabled={mutation.isPending} onClick={leave}>
-          <LogOut size={17} />
-          {privateAccount ? "Sign out" : "Exit preview"}
-        </button>
-      </header>
+      {!compact && (
+        <header className="mast">
+          {!setup && !showHome ? (
+            <button
+              className="backHome"
+              type="button"
+              aria-label="Back home"
+              onClick={() => go("/")}
+            >
+              <ChevronLeft size={20} />
+              YouFree<span>.</span>
+            </button>
+          ) : (
+            <Logo />
+          )}
+          {setup ? (
+            <>
+              <button
+                type="button"
+                className="bare exit"
+                disabled={mutation.isPending}
+                onClick={leave}
+              >
+                <LogOut size={17} />
+                {privateAccount ? "Sign out" : "Exit preview"}
+              </button>
+            </>
+          ) : (
+            tools
+          )}
+        </header>
+      )}
       <main id="content" className="center">
         {message && <p role="alert">{message}</p>}
         <section
@@ -349,33 +355,14 @@ function Guest() {
               </Suspense>
             ) : route.id === "calendar" ? (
               <Suspense fallback={<p role="status">Opening calendar…</p>}>
-                <Calendar go={go} dirty={dirty} zone={s.timezone ?? "UTC"} />
+                <Calendar key={search} go={go} dirty={dirty} zone={s.timezone ?? "UTC"} />
               </Suspense>
             ) : showHome ? (
               <Suspense fallback={<p role="status">Opening Find Time…</p>}>
                 <FindTime s={s} go={go} />
               </Suspense>
-            ) : route.id === "profile" ? (
-              <div className="form">
-                <div className="kicker">Your profile</div>
-                <Avatar id={s.avatar} />
-                <h1 tabIndex={-1}>{s.name}</h1>
-                <p className="subtitle">{s.bio || "Add a bio to introduce yourself."}</p>
-                <button type="button" className="primary" onClick={() => go("/profile/edit")}>
-                  Edit profile <ArrowRight size={17} />
-                </button>
-              </div>
-            ) : route.id === "settings" ? (
-              <div className="form">
-                <div className="kicker">Your account</div>
-                <h1 tabIndex={-1}>Settings</h1>
-                <p className="subtitle">
-                  {privateAccount
-                    ? "Preferences are saved to your private account."
-                    : "Manage your preferences. Nothing is shared in guest preview."}
-                </p>
-                <Summary s={s} go={go} />
-              </div>
+            ) : route.id === "profile" || route.id === "settings" ? (
+              <Account s={s} go={go} settings={route.id === "settings"} />
             ) : (
               <div className="form">
                 <h1 tabIndex={-1}>{route.title}</h1>
@@ -388,6 +375,124 @@ function Guest() {
             )}
           </Boundary>
         </section>
+        {!setup && (
+          <>
+            <footer className="allLinks">
+              {compact && tools}
+              <nav aria-label="Main">
+                {pages.map(({ path: url, title, id }, index) => {
+                  const Icon = [
+                    Clock3,
+                    CalendarDays,
+                    GraduationCap,
+                    Mail,
+                    Users,
+                    MessageCircle,
+                    UserRound,
+                    Settings,
+                  ][index];
+                  if (id === "messages" || id === "profile") return null;
+                  return (
+                    <a
+                      key={id}
+                      href={id === "home" ? "/#planner" : url}
+                      aria-current={
+                        route.id === id ||
+                        (route.id === "edit" &&
+                          id === (route.step === "profile" ? "profile" : "settings"))
+                          ? "page"
+                          : undefined
+                      }
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (id === "home" && showHome)
+                          document.getElementById("planner")?.scrollIntoView();
+                        else go(id === "home" ? "/#planner" : url);
+                      }}
+                    >
+                      <Icon size={17} />
+                      {title}
+                    </a>
+                  );
+                })}
+              </nav>
+              <button
+                type="button"
+                className="bare exit"
+                disabled={mutation.isPending}
+                onClick={leave}
+              >
+                <LogOut size={17} />
+                {privateAccount ? "Sign out" : "Exit preview"}
+              </button>
+            </footer>
+            <div className="dock">
+              <a
+                aria-label="Home"
+                href="/"
+                aria-current={showHome ? "page" : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go("/");
+                  window.scrollTo(0, 0);
+                }}
+              >
+                <House />
+              </a>
+              <button
+                aria-label="Quick actions"
+                type="button"
+                onClick={() => sheet.current?.showModal()}
+              >
+                <Plus size={27} />
+              </button>
+              <a
+                href="/profile"
+                aria-label="Profile"
+                aria-current={
+                  route.id === "profile" || route.id === "settings" || editPage ? "page" : undefined
+                }
+                onClick={(e) => {
+                  e.preventDefault();
+                  go("/profile");
+                }}
+              >
+                <UserRound />
+              </a>
+            </div>
+            <dialog className="quick" aria-label="Quick actions" ref={sheet}>
+              <div className="lineUp">
+                <b>Quick actions</b>
+                <button type="button" aria-label="Close" onClick={() => sheet.current?.close()}>
+                  <X />
+                </button>
+              </div>
+              {(
+                [
+                  ["Add to calendar", "/calendar?new=1", CalendarDays],
+                  ["Plan an event", "/events", Mail],
+                  ["Add a friend", "/friends", Users],
+                  ["Manage groups", "/groups", Users],
+                  ["Classes", "/academics", GraduationCap],
+                  ["Settings", "/settings", Settings],
+                ] as const
+              ).map(([title, url, Icon]) => (
+                <button
+                  type="button"
+                  className="pref"
+                  key={title}
+                  onClick={() => {
+                    sheet.current?.close();
+                    go(url);
+                  }}
+                >
+                  <Icon />
+                  {title}
+                </button>
+              ))}
+            </dialog>
+          </>
+        )}
         <p className="preview-note">
           <ShieldCheck size={16} />
           {privateAccount

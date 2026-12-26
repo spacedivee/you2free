@@ -9,7 +9,7 @@
   isolation: isolate;
   overflow: hidden;
   padding: 26px 4%;
-  background: #e2f3ec;
+  background: #302e2a;
 }
 .findHero .scene {
   left: auto;
@@ -64,14 +64,14 @@
   width: 100%;
   min-width: 0;
   display: block;
-  border: 1px solid #b6c9c1;
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 8px;
   margin-top: 4px;
   font-size: 1rem;
   font-weight: 450;
   min-height: 44px;
-  background: white;
+  background: var(--card);
 }
 .findPair {
   display: grid;
@@ -101,7 +101,7 @@
   justify-content: space-between;
 }
 .findResults {
-  background: #f7faf8;
+  background: #222226;
   max-height: 850px;
   overflow: auto;
 }
@@ -121,7 +121,7 @@
 }
 .findResults article {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--card);
   border-radius: 15px;
   padding: 17px 20px 6px;
 }
@@ -147,7 +147,7 @@
   color: var(--ink);
 }
 .finder dialog::backdrop {
-  background: #092d2680;
+  background: #000a;
 }
 @media (max-width: 850px) {
   .findGrid {

@@ -2,6 +2,7 @@ import {
   Bell,
   BookOpen,
   Check,
+  ChevronLeft,
   ChevronRight,
   Flag,
   Search,
@@ -15,6 +16,7 @@ import { useState } from "react";
 import { type Command, cast, type SocialView } from "../../../shared/social";
 import { useCounts, useHints } from "../lib/messages";
 import { useRefresh, useSocial } from "../lib/social";
+import { Portrait } from "./Circle";
 import "./social.css";
 
 type Go = { go: (path: string) => void };
@@ -469,6 +471,16 @@ function Content({ path, d, run, go }: Go & { path: string; d: SocialView; run: 
         ))}
       </>
     );
+  const period = (ms: number) => {
+    if (!ms) return "Earlier";
+    const date = new Date(ms),
+      now = new Date();
+    if (date.toDateString() === now.toDateString()) return "Today";
+    now.setDate(now.getDate() - 1);
+    return date.toDateString() === now.toDateString()
+      ? "Yesterday"
+      : date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  };
   if (path === "/inbox")
     return (
       <>
@@ -484,11 +496,23 @@ function Content({ path, d, run, go }: Go & { path: string; d: SocialView; run: 
           </button>
         )}
         {!total && !d.inbox.length && <p>Nothing new in this inbox.</p>}
-        {d.inbox.map((n) => (
+        {d.inbox.map((n, i) => (
           <article className="notice-card" key={n.id}>
+            {(!i || period(d.inbox[i - 1].created) !== period(n.created)) && (
+              <h2>{period(n.created)}</h2>
+            )}
+            <Portrait person={n.actor} />
             <p>
               {!n.read && <strong>New · </strong>}
-              <b>{n.actor.name}</b> {labels[n.kind]} {n.group}
+              <b>{n.actor.name}</b> {labels[n.kind]} {n.group}{" "}
+              {n.created > 0 && (
+                <small>
+                  {new Date(n.created).toLocaleTimeString([], {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                </small>
+              )}
             </p>
             <div className="social-actions">
               <button
@@ -608,7 +632,7 @@ export default function Social({ path, go }: Go & { path: string }) {
     });
   }
   return (
-    <div className="social">
+    <div className="social" data-activity={path === "/inbox"}>
       <div className="demo-top">
         <div>
           <span className="demo-label">Fictional demo</span>
@@ -655,7 +679,25 @@ export default function Social({ path, go }: Go & { path: string }) {
           })}
         </aside>
         <section>
-          <h1 tabIndex={-1}>{sections.find(([url]) => url === path)?.[1]}</h1>
+          {path === "/inbox" && (
+            <button
+              type="button"
+              className="activityBack"
+              aria-label="Back home"
+              onClick={() => go("/")}
+            >
+              <ChevronLeft />
+            </button>
+          )}{" "}
+          <h1 tabIndex={-1}>
+            {path === "/inbox" ? (
+              <>
+                Activity<span>.</span>
+              </>
+            ) : (
+              sections.find(([url]) => url === path)?.[1]
+            )}
+          </h1>
           {message && <p role="alert">{message}</p>}
           {feedback && <p role="status">{feedback}</p>}
           <fieldset disabled={mutation.isPending}>

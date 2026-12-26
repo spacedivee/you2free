@@ -3,7 +3,7 @@
   display: grid;
   gap: 20px;
   grid-template-columns: minmax(0, 1fr);
-  background: #f7faf8;
+  background: #222226;
 }
 .events header,
 .eventTools,
@@ -31,8 +31,8 @@
   font-size: 0.9rem;
 }
 .eventTools select {
-  background: white;
-  border: 1px solid #bdd2c8;
+  background: var(--card);
+  border: 1px solid var(--line);
   padding: 9px;
   border-radius: 10px;
 }
@@ -47,7 +47,7 @@
 }
 .eventTabs button[aria-pressed="true"] {
   background: var(--accent);
-  color: white;
+  color: #151412;
 }
 .events article {
   display: grid;
@@ -56,7 +56,7 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: clamp(14px, 3vw, 28px);
-  background: white;
+  background: var(--card);
 }
 .letterTop {
   font-size: 0.94rem;
@@ -66,7 +66,7 @@
 }
 .letterTop strong {
   border-radius: 14px;
-  background: #e0f2eb;
+  background: #302e2a;
   padding: 5px 12px;
 }
 .letterBody {

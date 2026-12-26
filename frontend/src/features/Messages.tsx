@@ -1,4 +1,4 @@
-import { ArrowLeft, MessageCircle, Send } from "lucide-react";
+import { ArrowLeft, ChevronLeft, Pencil, Send } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Bubble, body, bytes, dayMs } from "../../../shared/messages";
 import { cast, type SocialView } from "../../../shared/social";
@@ -15,6 +15,17 @@ export default function Messages({ go }: Go) {
   const d = query.data;
   const [selected, set] = useState("");
   const online = useOnline();
+  const compose = () => {
+    const first = d?.friends[0];
+    if (!d || !first) return go("/friends");
+    if (d.friends.length === 1) set(d.actor.id + first.edge);
+    else {
+      set("");
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLButtonElement>(".dm aside button")?.focus(),
+      );
+    }
+  };
   const { counts } = useCounts(d?.revision);
   if (!d || query.isError)
     return (
@@ -27,11 +38,17 @@ export default function Messages({ go }: Go) {
     <div className="dm">
       <header>
         <div>
-          <span className="kicker">Fictional demo</span>
+          <button type="button" aria-label="Back home" onClick={() => go("/")}>
+            <ChevronLeft />
+          </button>
           <h1 tabIndex={-1}>Messages</h1>
+          <button type="button" className="compose" aria-label="Compose message" onClick={compose}>
+            <Pencil size={18} />
+          </button>
         </div>
         <label>
-          Viewing as
+          <span>Demo</span>
+          <span className="sr-only">Viewing as</span>
           <select
             disabled={mutation.isPending}
             value={d.actor.id}
@@ -91,9 +108,12 @@ export default function Messages({ go }: Go) {
           />
         ) : (
           <div className="dmEmpty">
-            <MessageCircle size={46} />
-            <h2>Choose a friend</h2>
-            <p>Try a temporary conversation by switching demo profiles. Use made-up text only.</p>
+            <Send size={56} />
+            <h2>{d.friends.length ? "Start a conversation" : "No friends yet"}</h2>
+            <p>Use made-up text in these temporary demo chats.</p>
+            <button type="button" onClick={compose} className="cream">
+              {d.friends.length ? "New message" : "Add friends"}
+            </button>
           </div>
         )}
       </div>

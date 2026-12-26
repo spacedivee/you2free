@@ -69,13 +69,13 @@
   background: var(--surface);
 }
 .view-switch {
-  background: #edf3ef;
+  background: #302e2a;
   padding: 4px;
   border-radius: 14px;
   gap: 2px;
 }
 .view-switch button[aria-pressed="true"] {
-  background: white;
+  background: var(--card);
   box-shadow: 0 1px 5px #14332c22;
   color: var(--accent);
 }
@@ -110,7 +110,7 @@
 }
 .month > b {
   padding: 10px;
-  background: #f6faf8;
+  background: #222226;
   font-size: 0.82rem;
   color: var(--muted);
 }
@@ -119,7 +119,7 @@
   min-height: 100px;
 }
 .month-cell[data-outside="true"] {
-  background: #f7faf8;
+  background: #222226;
   color: var(--muted);
 }
 .date-number,
@@ -133,7 +133,7 @@
 .date-number[aria-current="date"],
 .weekdays button[aria-pressed="true"] {
   background: var(--accent);
-  color: white;
+  color: #151412;
 }
 .more {
   color: var(--accent);
@@ -141,8 +141,8 @@
 .event-chip {
   width: 100%;
   min-width: 0;
-  background: #e1f2ed;
-  color: #11483d;
+  background: #302e2a;
+  color: var(--ink);
   border-left: 3px solid #21826c;
   padding: 6px 8px;
   border-radius: 6px;
@@ -153,13 +153,13 @@
   margin-block: 3px;
 }
 .event-chip[data-group="academic"] {
-  background: #e9edff;
-  color: #313f7a;
+  background: #35304c;
+  color: #dbceff;
   border-color: #636dc6;
 }
 .event-chip[data-group="social"] {
-  background: #ffefda;
-  color: #793d0c;
+  background: #422f24;
+  color: #ffc994;
   border-color: #d67a29;
 }
 .event-chip:hover {
@@ -253,7 +253,7 @@
   box-shadow: var(--shade);
 }
 .editor::backdrop {
-  background: #09272075;
+  background: #000a;
 }
 .editor fieldset,
 .editor label {
@@ -273,7 +273,7 @@
 .editor select {
   padding: 9px;
   border-radius: 9px;
-  border: 1px solid #9ab4aa;
+  border: 1px solid var(--line);
   width: 100%;
   min-width: 0;
   font-weight: 400;
@@ -306,9 +306,9 @@
   color: var(--error);
 }
 .editor .warning {
-  background: #fff2df;
+  background: #422f24;
   padding: 10px;
-  color: #7b4017;
+  color: #ffc994;
   border-radius: 8px;
 }
 @media (max-width: 740px) {
@@ -416,16 +416,16 @@
   font-weight: 600;
   border-radius: 8px;
   padding: 8px 12px;
-  background: #e1f2ed;
-  color: #11483d;
+  background: #302e2a;
+  color: var(--ink);
 }
 .availability [data-status="Busy"] {
-  background: #e9edff;
-  color: #313f7a;
+  background: #35304c;
+  color: #dbceff;
 }
 .availability [data-status="Tentative"] {
-  background: #ffefda;
-  color: #793d0c;
+  background: #422f24;
+  color: #ffc994;
 }
 .timeline > span small {
   display: block;
