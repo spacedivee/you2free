@@ -2,7 +2,9 @@ import { z } from "zod";
 import { SampleChat } from "../../../shared/messages";
 import { applyEdit, blank, type Edit, snapshot } from "../../../shared/setup";
 import { ApiError, request } from "./api";
-export const local = location.hostname === "127.0.0.1";
+export const privateAccount =
+  location.hostname.startsWith("you2free-private.") && location.hostname.endsWith(".workers.dev");
+export const local = privateAccount || location.hostname === "127.0.0.1";
 const headers = { "X-YouFree-Preview": "local" };
 const path = "preview/";
 export const chat = new SampleChat();
@@ -57,7 +59,7 @@ export async function changePhoto(file: Blob | null, version: number) {
   });
 }
 export async function exitPreview() {
-  if (local)
+  if (local && !privateAccount)
     await request(
       path + "exit",
       z.object({ closed: z.literal(true) }),

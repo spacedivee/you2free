@@ -30,7 +30,8 @@ import { Avatar } from "../components/Photo";
 import { Rail, Setup, Summary } from "../features/Setup";
 import { ApiError } from "../lib/api";
 import { createCache } from "../lib/cache";
-import { changePhoto, exitPreview, local, read, save, start } from "../lib/preview";
+import { changePhoto, exitPreview, local, privateAccount, read, save, start } from "../lib/preview";
+import { useSync } from "../lib/sync";
 import { pages, resolve } from "./routes";
 import { Status } from "./Status";
 import "./style.css";
@@ -118,6 +119,7 @@ function Guest() {
     (e) => e instanceof ApiError && e.status === 401,
   );
   const s = session.data;
+  const paused = useSync(privateAccount && !!s && !closed && !expired, dirty);
   const route = s ? resolve(path, s) : null;
   const target = route?.path;
   const discard = useCallback(
@@ -196,23 +198,32 @@ function Guest() {
       close(true);
       client.clear();
       history.replaceState(null, "", "/exit");
+      if (privateAccount) location.replace("/cdn-cgi/access/logout");
     } catch {
       notify("Couldn’t close the preview. Please retry.");
     }
   }
   if (closed || expired)
     return (
-      <Notice title="Preview ended">
-        <p>Your guest workspace is closed.</p>
+      <Notice title={privateAccount ? "Session ended" : "Preview ended"}>
+        <p>
+          {privateAccount
+            ? "Your saved data is still available when you sign in."
+            : "Your guest workspace is closed."}
+        </p>
         <a className="primary" href="/">
-          Start a new preview <ArrowRight size={18} />
+          {privateAccount ? "Sign in" : "Start a new preview"} <ArrowRight size={18} />
         </a>
       </Notice>
     );
   if (session.isError)
     return (
-      <Notice title="Unable to open preview">
-        <button type="button" className="primary" onClick={() => session.refetch()}>
+      <Notice title={privateAccount ? "Unable to open account" : "Unable to open preview"}>
+        <button
+          type="button"
+          className="primary"
+          onClick={() => (privateAccount ? location.reload() : session.refetch())}
+        >
           Retry
         </button>
       </Notice>
@@ -240,7 +251,7 @@ function Guest() {
       <header className="top">
         <div>
           <Logo />
-          <span className="badge">Guest preview</span>
+          <span className="badge">{privateAccount ? "My account" : "Guest preview"}</span>
         </div>
         {!setup && !nextStep(s) && (
           <nav aria-label="Main">
@@ -285,7 +296,7 @@ function Guest() {
         )}
         <button type="button" className="bare exit" disabled={mutation.isPending} onClick={leave}>
           <LogOut size={17} />
-          Exit preview
+          {privateAccount ? "Sign out" : "Exit preview"}
         </button>
       </header>
       <main id="content" className="center">
@@ -359,7 +370,9 @@ function Guest() {
                 <div className="kicker">Your account</div>
                 <h1 tabIndex={-1}>Settings</h1>
                 <p className="subtitle">
-                  Manage your preferences. Nothing is shared in guest preview.
+                  {privateAccount
+                    ? "Preferences are saved to your private account."
+                    : "Manage your preferences. Nothing is shared in guest preview."}
                 </p>
                 <Summary s={s} go={go} />
               </div>
@@ -377,9 +390,13 @@ function Guest() {
         </section>
         <p className="preview-note">
           <ShieldCheck size={16} />
-          {local
-            ? "Local preview · Saved on this device for up to 24 hours."
-            : "Private preview · Changes reset when you reload or exit."}
+          {privateAccount
+            ? paused
+              ? "Sync paused. Check your connection or reload to sign in again."
+              : "Private account · Saved changes sync across devices. Friends and chats use sample profiles."
+            : local
+              ? "Local preview · Saved on this device for up to 24 hours."
+              : "Private preview · Changes reset when you reload or exit."}
         </p>
       </main>
     </div>
