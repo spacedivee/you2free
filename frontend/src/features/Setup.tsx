@@ -161,6 +161,11 @@ export function Setup({ step, state, go, editing, commit, image, dirty, refresh 
   const zone = draft.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const pictureVersion = useRef(state.profileVersion);
   useEffect(() => {
+    if (!privateAccount || changed || busy || stale || error) return;
+    pictureVersion.current = state.profileVersion;
+    set(state);
+  }, [state, changed, busy, stale, error]);
+  useEffect(() => {
     if (error) alert.current?.focus();
   }, [error]);
   function update(fields: Partial<Snapshot>) {
