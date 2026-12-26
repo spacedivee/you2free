@@ -9,5 +9,5 @@
   "database/preview/0004_social.sql": "385c29d539530155ec4d68e34bb46238ca8512cdec7d6a67d15fda4d41d1f545",
   "database/preview/0005_messages.sql": "4a4531d1f67f302705d6b6cc21aba9bb95e83f9348082841f95f2669c49ebf5c",
   "database/preview/0006_sections.sql": "7bb9708ed9f16eae73f3b8d4272dcf9039a6fa956392a1e85ed6a20993b91ca5",
-  "database/preview/0007_accounts.sql": "f700be928069e773794d420fbec49e7c6470feb43005d644a6a7179e51ef70ff"
+  "database/preview/0007_accounts.sql": "b91278f306ebb9ecbeee2dcc2c2519985bde3e7aa79983f565e46daeede3e777"
 }

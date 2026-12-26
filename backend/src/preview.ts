@@ -46,6 +46,10 @@ export function workspace(account?: string, person?: string) {
     let owner = account ?? getCookie(c, cookie);
     if (account) {
       if (route === "/start" && method === "POST") {
+        if (person)
+          await c.env.DB.prepare(
+            "INSERT OR IGNORE INTO preview_viewer(id,expires,updated) VALUES('network',9007199254740991,0)",
+          ).run();
         await c.env.DB.prepare(
           "INSERT OR IGNORE INTO preview_viewer(id,expires,updated) VALUES (?,?,?)",
         )
