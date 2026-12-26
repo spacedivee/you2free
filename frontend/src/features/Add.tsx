@@ -25,7 +25,7 @@ const options = [
 const path = "preview/me/sections",
   key = ["sections"];
 type Go = (url: string) => void;
-function useSections() {
+function useSectionQuery() {
   const client = useQueryClient();
   const query = useQuery({
     queryKey: key,
@@ -36,6 +36,11 @@ function useSections() {
     gcTime: Infinity,
     retry: false,
   });
+  return query;
+}
+function useSections() {
+  const client = useQueryClient();
+  const query = useSectionQuery();
   const mutation = useMutation({
     mutationFn: async (id: SectionId) => {
       const old = query.data;
@@ -58,20 +63,9 @@ function useSections() {
   });
   return { query, mutation };
 }
-export function MySections({ go }: { go: Go }) {
-  const { query } = useSections();
-  const active = options.filter(([id]) => query.data?.enabled.includes(id));
-  if (!active.length) return null;
-  return (
-    <div className="pinned">
-      {active.map(([id, label, , url, Icon]) => (
-        <button type="button" key={id} onClick={() => go(url)}>
-          <Icon size={20} />
-          {label}
-        </button>
-      ))}
-    </div>
-  );
+export function useEnabledSections() {
+  const query = useSectionQuery();
+  return options.filter(([id]) => query.data?.enabled.includes(id));
 }
 export function Add({ go }: { go: Go }) {
   const { query, mutation } = useSections();
@@ -113,7 +107,7 @@ export function Add({ go }: { go: Go }) {
         </button>
       </div>
       <h2>Sections</h2>
-      <p>Add shortcuts to your profile. Removing a shortcut keeps your data.</p>
+      <p>Add sections to the bottom bar. Removing one keeps your data.</p>
       {query.isError && (
         <button type="button" className="text" onClick={() => query.refetch()}>
           Retry loading sections

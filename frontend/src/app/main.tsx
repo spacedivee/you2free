@@ -24,7 +24,7 @@ import { createRoot } from "react-dom/client";
 import { type Edit, nextStep } from "../../../shared/setup";
 
 import { Account } from "../features/Account";
-import { Add } from "../features/Add";
+import { Add, useEnabledSections } from "../features/Add";
 import { Rail, Setup } from "../features/Setup";
 import { ApiError } from "../lib/api";
 import { createCache } from "../lib/cache";
@@ -388,41 +388,11 @@ function Guest() {
                 </button>
               </footer>
             )}
-            <div className="dock">
-              <a
-                aria-label="Home"
-                href="/"
-                aria-current={showHome ? "page" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go("/");
-                  window.scrollTo(0, 0);
-                }}
-              >
-                <House />
-              </a>
-              <button
-                aria-label="Quick actions"
-                type="button"
-                aria-current={route.id === "add" ? "page" : undefined}
-                onClick={() => go("/add")}
-              >
-                <Plus size={27} />
-              </button>
-              <a
-                href="/profile"
-                aria-label="Profile"
-                aria-current={
-                  route.id === "profile" || route.id === "settings" || editPage ? "page" : undefined
-                }
-                onClick={(e) => {
-                  e.preventDefault();
-                  go("/profile");
-                }}
-              >
-                <UserRound />
-              </a>
-            </div>
+            <Dock
+              path={path}
+              go={go}
+              profile={route.id === "profile" || route.id === "settings" || editPage}
+            />
           </>
         )}
         {(setup || route.id === "settings" || paused) && (
@@ -448,3 +418,67 @@ if (root)
       <Boundary>{status ? <Status /> : <Guest />}</Boundary>
     </QueryClientProvider>,
   );
+
+function Dock({
+  path,
+  go,
+  profile,
+}: {
+  path: string;
+  go: (url: string) => void;
+  profile: boolean;
+}) {
+  const links = useEnabledSections().map(([id, label, , url, Icon]) => (
+    <a
+      key={id}
+      href={url}
+      aria-label={label}
+      title={label}
+      aria-current={path === url ? "page" : undefined}
+      onClick={(e) => {
+        e.preventDefault();
+        go(url);
+      }}
+    >
+      <Icon />
+    </a>
+  ));
+  const split = Math.ceil(links.length / 2);
+  return (
+    <nav className="dock" aria-label="Main navigation">
+      <a
+        aria-label="Home"
+        href="/"
+        aria-current={path === "/" ? "page" : undefined}
+        onClick={(e) => {
+          e.preventDefault();
+          go("/");
+          window.scrollTo(0, 0);
+        }}
+      >
+        <House />
+      </a>
+      {links.slice(0, split)}
+      <button
+        aria-label="Quick actions"
+        type="button"
+        aria-current={path === "/add" ? "page" : undefined}
+        onClick={() => go("/add")}
+      >
+        <Plus size={27} />
+      </button>
+      {links.slice(split)}
+      <a
+        href="/profile"
+        aria-label="Profile"
+        aria-current={profile ? "page" : undefined}
+        onClick={(e) => {
+          e.preventDefault();
+          go("/profile");
+        }}
+      >
+        <UserRound />
+      </a>
+    </nav>
+  );
+}

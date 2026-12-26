@@ -82,5 +82,5 @@ test("scan a weekly image locally, review and save meetings", async ({ page }) =
   await page.reload();
   await expect(page.getByText("Classes (1)")).toBeVisible();
   await page.getByRole("link", { name: "Profile" }).click();
-  await expect(btn("Classes")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Classes", exact: true })).toBeVisible();
 });
