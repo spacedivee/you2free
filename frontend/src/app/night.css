@@ -1,0 +1,846 @@
+:root {
+  color-scheme: dark;
+  --paper: #0e0e10;
+  --card: #19191c;
+  --surface: #242427;
+  --ink: #f8f5ed;
+  --muted: #b2b1b7;
+  --accent: #f1cd61;
+  --hover: #ffe492;
+  --line: #343438;
+  --focus: #ffda72;
+  --error: #ff9990;
+  --shade: none;
+}
+html {
+  scroll-padding: 18px 0 120px;
+}
+.workspace .center {
+  padding: 0 clamp(16px, 4vw, 36px) calc(118px + env(safe-area-inset-bottom));
+  min-height: 0;
+  justify-content: flex-start;
+}
+.workspace .panel {
+  margin: 0 auto;
+}
+.mast,
+.lineUp,
+.searchLine,
+.searchLine label,
+.filters,
+.friendTile,
+.profileLine,
+.pageHeading,
+.pref,
+.allLinks,
+.dock,
+.capsule,
+.backHome,
+.connect > div,
+.groupTile,
+.groupTile > div {
+  display: flex;
+  align-items: center;
+}
+.mast {
+  height: 84px;
+  max-width: calc(980px + 2 * clamp(16px, 4vw, 36px));
+  padding: 0 clamp(16px, 4vw, 36px);
+  margin: auto;
+  justify-content: space-between;
+}
+.brand,
+.backHome {
+  color: var(--ink);
+  font-weight: 1000;
+  font-size: clamp(27px, 3vw, 35px);
+  letter-spacing: -0.08em;
+  gap: 0;
+  line-height: 1;
+}
+.backHome {
+  font-size: 23px;
+}
+.backHome svg {
+  margin-right: 4px;
+}
+.brand span,
+.backHome span,
+.pageHeading h1 span,
+.social h1 span {
+  color: var(--accent);
+}
+.capsule,
+.dock {
+  border: 1px solid #ffffff24;
+  background: #252529f5;
+  border-radius: 80px;
+}
+.capsule {
+  padding: 4px;
+}
+.capsule .inbox-link,
+.capsule a {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border: 0;
+  color: var(--ink);
+  width: 51px;
+  height: 39px;
+  border-radius: 40px;
+}
+.capsule a:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 70%;
+  border-left: 1px solid #ffffff21;
+}
+.capsule .inbox-link span {
+  min-width: 0;
+  width: 9px;
+  height: 9px;
+  top: 3px;
+  right: 8px;
+  box-shadow: 0 0 0 2px var(--surface);
+  font-size: 0;
+}
+.dock {
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(15px + env(safe-area-inset-bottom));
+  width: min(510px, 100% - 40px);
+  box-shadow:
+    0 8px 28px #0007,
+    0 0 0 6px #10101255;
+  padding: 5px;
+  backdrop-filter: blur(16px);
+}
+.dock > * {
+  height: 52px;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: #c1c0c4;
+  border-radius: 60px;
+}
+.dock [aria-current],
+.cream {
+  background: var(--ink);
+  color: var(--paper);
+}
+.dock > :hover:not([aria-current]),
+.capsule a:hover,
+.pref:hover,
+.profileLine:is(button):hover {
+  background: #ffffff0d;
+}
+.allLinks,
+.allLinks nav {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.allLinks {
+  margin: 36px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  width: min(100%, 980px);
+}
+.allLinks nav a,
+.allLinks .exit {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.allLinks nav a:hover,
+.allLinks nav [aria-current] {
+  color: var(--accent);
+  background: #ffffff0b;
+}
+.workspace .preview-note {
+  max-width: 650px;
+  font-size: 12px;
+}
+.quick {
+  width: min(410px, 100% - 32px);
+  margin: auto auto calc(16px + env(safe-area-inset-bottom));
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  padding: 10px 22px 22px;
+  background: var(--card);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #000a;
+  backdrop-filter: blur(5px);
+}
+.workspace .panel:has(:is(.finder, .account, .dm, .social[data-activity="true"])) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  max-width: 980px;
+  overflow: visible;
+}
+.circleHome {
+  min-height: calc(100svh - 66px);
+  padding-bottom: 70px;
+}
+.switcher,
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.switcher {
+  border-bottom: 1px solid #28282b;
+}
+.switcher button {
+  font-weight: 670;
+  font-size: clamp(16px, 2vw, 20px);
+  color: #aaa9b1;
+  min-height: 58px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.switcher [aria-pressed="true"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.searchLine,
+.shortcuts {
+  gap: 12px;
+  margin-top: 22px;
+}
+.searchLine label,
+.searchLine > button {
+  border-radius: 17px;
+  background: #212226;
+  height: 58px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  gap: 12px;
+}
+.searchLine label {
+  flex: 1;
+  min-width: 0;
+  color: #aaaab3;
+}
+.searchLine input {
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  color: var(--ink);
+  font-size: 17px;
+}
+.searchLine input::placeholder {
+  color: #9e9ea8;
+}
+.searchLine label:focus-within {
+  border-color: var(--focus);
+}
+.searchLine > button[data-active="true"],
+.searchLine > button[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.filters {
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.filters button,
+.lineUp button,
+.shortcuts button,
+.cream {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 700;
+}
+.filters button {
+  font-size: 14px;
+  border-radius: 32px;
+  background: var(--surface);
+  padding: 9px 14px;
+}
+.filters button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.lineUp {
+  justify-content: space-between;
+  margin: 9px 2px 10px;
+  font-size: 16px;
+}
+.lineUp button {
+  min-height: 44px;
+}
+.lineUp button:last-child,
+.friendTile strong,
+.groupTile b {
+  color: var(--accent);
+}
+.friendTile,
+.groupTile {
+  padding: 20px 24px;
+  gap: 16px;
+  text-align: left;
+  width: 100%;
+  border-radius: 20px;
+  background: #1e1f23;
+  border: 1px solid #ffffff09;
+  margin: 0 0 10px;
+}
+.friendTile:hover,
+.groupTile:hover,
+.shortcuts button:not(.gold):hover {
+  background: #2a2a30;
+}
+.portrait {
+  width: 58px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.friendTile span,
+.profileLine > span:not(.avatar) {
+  flex: 1;
+  min-width: 0;
+}
+.friendTile b,
+.profileLine b,
+.profileLine h1 {
+  font-size: 19px;
+  font-weight: 720;
+  letter-spacing: -0.025em;
+}
+.friendTile small,
+.profileLine small {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: 2px;
+}
+.friendTile em,
+.friendTile strong {
+  font-size: 14px;
+  font-weight: 680;
+  font-style: normal;
+}
+.friendTile em {
+  color: #95dcb3;
+  background: #85dba013;
+  border-radius: 30px;
+  padding: 6px 12px;
+}
+.minor {
+  margin: 28px 3px 12px;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  font-weight: 800;
+  color: var(--muted);
+}
+.shortcuts {
+  margin: 10px 0 18px;
+}
+.shortcuts button {
+  background: #222225;
+  min-height: 58px;
+  border-radius: 17px;
+  font-size: 16px;
+  gap: 10px;
+}
+.shortcuts svg {
+  color: var(--accent);
+  width: 20px;
+}
+.sampleNote {
+  font-size: 13px;
+  color: #a1a0aa;
+  text-align: center;
+  margin-top: 24px;
+}
+.groupTile {
+  flex-wrap: wrap;
+  padding: 26px;
+  border-radius: 32px;
+  justify-content: space-between;
+}
+.groupTile b {
+  font-size: 21px;
+}
+.groupTile > div {
+  width: 100%;
+  padding: 8px 0;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.groupTile .portrait {
+  width: clamp(45px, 10vw, 94px);
+  border: 3px solid #f4ca69;
+}
+
+.nothing,
+.dm .dmEmpty {
+  text-align: center;
+  padding: 44px 16px;
+  margin: auto;
+}
+.nothing > svg,
+.dm .dmEmpty > svg {
+  width: 68px;
+  height: 68px;
+  padding: 19px;
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  background: #242325;
+  color: var(--ink);
+}
+.nothing h2,
+.dm .dmEmpty h2,
+.pageHeading h1,
+.social[data-activity="true"] .social-layout h1,
+.finder .findHero h1 {
+  font:
+    400 clamp(29px, 4vw, 40px) / 1.15 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.nothing p,
+.dmEmpty p {
+  color: var(--muted);
+  margin: 12px auto;
+  max-width: 350px;
+}
+.cream {
+  padding: 12px 22px;
+  border-radius: 40px;
+  margin-top: 10px;
+}
+.account {
+  max-width: 660px;
+  margin: auto;
+}
+.pageHeading {
+  position: relative;
+  justify-content: center;
+  text-align: center;
+  min-height: 60px;
+  padding: 0 45px;
+}
+.pageHeading strong {
+  font-size: 23px;
+  letter-spacing: -0.05em;
+}
+.pageHeading button {
+  position: absolute;
+  right: 0;
+  padding: 10px;
+}
+.pageHeading button:first-child {
+  right: auto;
+  left: 0;
+}
+.profileLine {
+  gap: 19px;
+  width: 100%;
+  text-align: left;
+  margin: 24px 0;
+}
+.profileLine .avatar {
+  background: #302a20;
+  color: var(--accent);
+}
+.profileLine > button {
+  text-align: center;
+}
+.profileLine > button b {
+  font-size: 24px;
+}
+.shortcuts .gold {
+  background: var(--accent);
+  color: #211b0d;
+}
+.account .switcher {
+  margin-top: 24px;
+}
+.connect {
+  padding: 20px 22px 18px;
+  border-radius: 26px;
+  background: var(--card);
+  border: 1px solid #ffffff0d;
+}
+.connect .minor {
+  margin: 0 0 16px;
+}
+.connect > div {
+  justify-content: space-around;
+}
+.connect button {
+  font-size: 13px;
+  font-weight: 600;
+}
+.connect svg,
+.pref > svg:first-child {
+  padding: 11px;
+  background: #272729;
+  border: 1px solid #ffffff18;
+  border-radius: 13px;
+  width: 44px;
+  height: 44px;
+}
+.connect svg {
+  margin: 0 auto 7px;
+  width: 50px;
+  height: 50px;
+}
+.connect button:last-child svg {
+  background: #46bc69;
+  color: white;
+}
+.pref {
+  gap: 16px;
+  min-height: 62px;
+  width: 100%;
+  font-weight: 640;
+  text-align: left;
+  border-radius: 14px;
+}
+.pref svg:nth-child(2),
+.profileLine > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.workspace .findHero {
+  background: none;
+  padding: 22px 0;
+}
+.finder .findGrid {
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--card);
+}
+.workspace .dm header {
+  background: none;
+  padding: 14px 0 26px;
+}
+.dm header > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.dm header .kicker {
+  display: none;
+}
+.dm .dmGrid {
+  border-top: 1px solid var(--line);
+}
+.dm .dmEmpty {
+  padding-top: 76px;
+}
+.dm .compose {
+  padding: 10px;
+}
+.workspace .social[data-activity="true"] {
+  display: flex;
+  flex-direction: column-reverse;
+  max-width: 680px;
+  margin: auto;
+}
+.social[data-activity="true"] .social-layout {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.social[data-activity="true"] .social-layout > section {
+  padding: 12px 0 32px;
+}
+.social[data-activity="true"] h1 {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.social[data-activity="true"] .notice-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 10px 14px;
+  border: none;
+  align-items: center;
+}
+.notice-card h2 {
+  grid-column: 1 / -1;
+  margin: 10px 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.notice-card .portrait {
+  width: 48px;
+}
+.social .notice-card p {
+  font-size: 16px;
+  color: var(--ink);
+}
+.notice-card .social-actions {
+  grid-column: 2;
+  gap: 6px;
+}
+.notice-card .social-actions button {
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 36px;
+}
+.notice-card .outline {
+  color: var(--accent);
+  background: #342b17;
+  border: 1px solid #8c7537;
+  border-radius: 30px;
+}
+.social[data-activity="true"] .demo-top {
+  border-radius: 20px;
+}
+.social[data-activity="true"] .social-layout aside {
+  display: flex;
+  flex-wrap: wrap;
+  border: none;
+  gap: 6px;
+  padding: 16px 0;
+}
+.workspace .rail .scene {
+  filter: sepia(0.9) brightness(0.64);
+}
+.workspace .rail [aria-current] strong,
+.workspace .rail .kicker {
+  color: var(--accent);
+}
+.workspace .rail .done span {
+  color: var(--ink);
+}
+.workspace .primary {
+  background: var(--accent);
+  color: #161512;
+  border-radius: 30px;
+}
+.workspace .primary:hover {
+  background: var(--hover);
+}
+.workspace .avatar {
+  border-radius: 50%;
+}
+@media (max-width: 740px) {
+  .mast {
+    height: 68px;
+  }
+  .capsule a,
+  .capsule .inbox-link {
+    width: 43px;
+    height: 35px;
+  }
+  .circleHome {
+    min-height: calc(100svh - 32px);
+  }
+  .searchLine {
+    margin-top: 16px;
+    gap: 9px;
+  }
+  .searchLine label,
+  .searchLine > button {
+    height: 48px;
+    padding: 0 13px;
+    border-radius: 14px;
+  }
+  .searchLine input {
+    font-size: 16px;
+  }
+  .lineUp {
+    font-size: 14px;
+    margin: 6px 0;
+  }
+  .friendTile {
+    padding: 16px 14px;
+    gap: 12px;
+    border-radius: 17px;
+  }
+  .friendTile b {
+    font-size: 16px;
+  }
+  .friendTile small,
+  .friendTile strong,
+  .friendTile em {
+    font-size: 13px;
+  }
+  .friendTile em {
+    padding: 4px 8px;
+  }
+  .portrait {
+    width: 44px;
+  }
+  .shortcuts {
+    gap: 8px;
+  }
+  .shortcuts button {
+    font-size: 14px;
+    min-height: 48px;
+    border-radius: 14px;
+    gap: 6px;
+  }
+  .dock > * {
+    height: 45px;
+  }
+  .account .avatar {
+    width: 68px;
+    height: 68px;
+  }
+  .account .shortcuts button {
+    font-size: 15px;
+  }
+  .workspace .dm header {
+    padding: 8px 0 18px;
+    gap: 5px;
+  }
+  .dm header label {
+    font-size: 12px;
+  }
+  .dm header select {
+    padding: 6px;
+  }
+  .dm .dmGrid[data-open="false"] {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .dm .dmGrid[data-open="false"] .dmEmpty {
+    display: block;
+    min-height: 0;
+    padding: 54px 16px;
+  }
+  .dm .dmGrid aside {
+    min-height: auto;
+    border: none;
+    padding: 12px 0;
+  }
+  .workspace .dm h1 {
+    font-size: 22px;
+  }
+  .workspace .dm header > div {
+    gap: 2px;
+  }
+  .notice-card .social-actions {
+    grid-column: 1 / -1;
+  }
+  .allLinks nav a {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+@media (max-width: 380px) {
+  .shortcuts svg {
+    display: none;
+  }
+  .friendTile em {
+    background: none;
+    padding: 0;
+  }
+  .friendTile {
+    gap: 8px;
+    padding: 13px 10px;
+  }
+  .profileLine {
+    gap: 10px;
+  }
+}
+
+.account,
+.dm {
+  padding-top: 16px;
+}
+.workspace .dm header {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 0 0 14px;
+}
+.workspace .dm header > div {
+  display: flex;
+  justify-content: space-between;
+  min-height: 46px;
+}
+.workspace .dm header > div button {
+  width: 44px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+.workspace .dm header label {
+  justify-self: center;
+  color: var(--muted);
+  font-size: 13px;
+  gap: 8px;
+}
+.workspace .dm header select {
+  border: none;
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+.workspace .dm .dmEmpty {
+  padding-block: clamp(60px, 13vh, 140px);
+}
+.workspace .dm .dmEmpty > svg {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+.workspace .dm .dmEmpty p {
+  font-size: 16px;
+}
+.workspace .dm .dmGrid {
+  border: none;
+}
+.workspace .social[data-activity="true"] .social-layout > section {
+  position: relative;
+  min-height: 100svh;
+  padding-top: 24px;
+}
+.activityBack {
+  position: absolute;
+  left: 0;
+  top: 20px;
+  padding: 8px;
+}
+.workspace .social[data-activity="true"] .social-layout aside {
+  background: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.workspace .social[data-activity="true"] aside button {
+  background: var(--card);
+  justify-content: center;
+  padding: 6px;
+  font-size: 13px;
+}
+.workspace .social[data-activity="true"] aside svg {
+  display: none;
+}
+.groupTile > div > span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.groupTile > div > span:nth-child(2n) .portrait {
+  width: clamp(40px, 7vw, 70px);
+  border-color: #a7d8ef;
+}
+.groupTile > div > span:nth-child(3n) .portrait {
+  border-color: #bca0ee;
+}
+.account .pageHeading h1,
+.workspace .social[data-activity="true"] h1 {
+  font-size: 36px;
+}
+.workspace .panel:has(.account, .dm) {
+  min-height: 100svh;
+}
+.workspace .center:has(.social[data-activity="true"]) {
+  padding-top: 0;
+}
