@@ -49,6 +49,7 @@ test("passkey signup, two users, friendship, private messages and returning sign
         const req = route.request(),
           url = new URL(req.url());
         if (url.origin !== origin) return route.abort();
+        if (url.pathname === "/ufree.svg") return route.fulfill({ path: "dist/client/ufree.svg" });
         if (!url.pathname.startsWith("/api/"))
           return route.fulfill({
             path:
@@ -68,8 +69,13 @@ test("passkey signup, two users, friendship, private messages and returning sign
         });
       });
       await p.goto(origin);
-      await p.getByPlaceholder("your_name").fill(name);
+      await expect(p.getByRole("heading", { name: "UFree?" })).toBeVisible();
       await button(p, "Create account").click();
+      await p.getByPlaceholder("your_name").fill(name);
+      await p
+        .getByRole("dialog")
+        .getByRole("button", { name: "Create account", exact: true })
+        .click();
       await p.getByLabel("Display name").fill(name);
       const next = () => button(p, "Continue").click();
       await next();
@@ -83,7 +89,11 @@ test("passkey signup, two users, friendship, private messages and returning sign
       await p.getByRole("radio", { name: "Yes", exact: true }).check();
       await next();
       await button(p, "Finish setup").click();
-      await p.getByPlaceholder("Search friends").waitFor();
+      await button(p, "Add friends").waitFor();
+      await button(p, "Create manually").click();
+      await p.getByRole("dialog", { name: "New semester" }).waitFor();
+      await p.goto(origin);
+      await button(p, "Add friends").waitFor();
       await expect(p.locator(".friendTile")).toHaveCount(0);
       return p;
     }
@@ -125,8 +135,16 @@ test("passkey signup, two users, friendship, private messages and returning sign
     await expect(button(b, "Accept")).toHaveAttribute("aria-pressed", "true");
     await a.goto(origin + "/settings");
     await button(a, "Sign out").click();
+    await button(a, "Sign in").click();
     await button(a, "Sign in with passkey").click();
-    await a.getByPlaceholder("Search friends").waitFor();
+    await button(a, "Show everyone").click();
+    await a.getByRole("button", { name: /Rowan/ }).click();
+    await button(a, "Find time").waitFor();
+    await a.getByLabel("Day", { exact: true }).selectOption({ label: "Tuesday" });
+    await a.getByLabel("Time", { exact: true }).fill("11:30");
+    await expect(a.getByLabel("Current time")).not.toBeChecked();
+    await a.getByLabel("Current time").check();
+    await button(a, "Open main menu").click();
     await expect(a.getByRole("link", { name: "Classes", exact: true })).toBeVisible();
     await expect(b.getByRole("link", { name: "Classes", exact: true })).toHaveCount(0);
     await a.close();

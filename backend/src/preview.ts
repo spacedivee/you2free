@@ -11,7 +11,7 @@ import { timetable } from "./repositories/academic";
 import { calendar } from "./repositories/calendar";
 import { compare } from "./repositories/compare";
 import { messages } from "./repositories/messages";
-import { compareAccounts, connections, network } from "./repositories/network";
+import { compareAccounts, connections, network, sharedDay } from "./repositories/network";
 import { persist, readViewer } from "./repositories/preview";
 import { social } from "./repositories/social";
 import { changeImage, cleanMedia, serveImage } from "./services/avatar";
@@ -130,6 +130,10 @@ export function workspace(account?: string, person?: string) {
         if (!result.meta.changes) throw new Rejection("stale");
         return c.json({ version: version + 1, enabled });
       }
+    }
+    if (person && route === "/availability/day" && method === "GET") {
+      if (nextStep(state)) throw new Rejection("forbidden");
+      return c.json(await sharedDay(c.env.DB, person, req));
     }
     if (route === "/availability/compare" && method === "POST") {
       if (nextStep(state)) throw new Rejection("forbidden");

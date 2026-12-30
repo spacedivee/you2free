@@ -1,5 +1,5 @@
 import { BookOpen, CalendarDays, ChevronRight, GraduationCap, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   type Academic,
   anchor,
@@ -91,6 +91,36 @@ export default function Academics({
     return () => d?.close();
   }, [opened]);
   const t = data?.terms.find((x) => x.id === selected) ?? data?.terms.at(-1);
+  const [intent, started] = useState(() =>
+    publicApp ? new URLSearchParams(location.search).get("start") : null,
+  );
+  const beginSemester = useEffectEvent(() => create());
+  const [creating, creatingNow] = useState(false);
+  useEffect(() => {
+    if (!data || !intent || draft) return;
+    sessionStorage.removeItem("scheduleAction");
+    history.replaceState(null, "", "/academics");
+    if (!t) {
+      if (!creating) {
+        creatingNow(true);
+        beginSemester();
+      } else started(null);
+      return;
+    }
+    const target = document.querySelector<HTMLElement>(
+      intent === "classic"
+        ? "[data-review-classic]"
+        : intent === "scan"
+          ? ".scan label"
+          : "[data-new-class]",
+    );
+    if (target) {
+      target.scrollIntoView({ block: "center" });
+      if (intent === "manual" || intent === "classic") target.click();
+      else target.querySelector("input")?.focus();
+    }
+    started(null);
+  }, [data, intent, draft, t, creating]);
   function begin(d: Draft) {
     notify("");
     warn("");
@@ -117,10 +147,11 @@ export default function Academics({
     );
   const board = data;
   function create() {
+    if (!data) return;
     const start = today("America/Toronto"),
       month = date(start).month;
     begin({
-      snapshot: board,
+      snapshot: data,
       index: -1,
       term: {
         id: uid(),
@@ -548,6 +579,7 @@ export default function Academics({
               <button
                 type="button"
                 className="outline"
+                data-new-class
                 onClick={() =>
                   begin({
                     snapshot: board,

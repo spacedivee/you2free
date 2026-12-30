@@ -25,8 +25,8 @@ import { type Edit, nextStep } from "../../../shared/setup";
 
 import { Account } from "../features/Account";
 import { Add, useEnabledSections } from "../features/Add";
+import { ClassicHome } from "../features/ClassicHome";
 import { Rail, Setup } from "../features/Setup";
-import { SignIn } from "../features/SignIn";
 import { ApiError, publicApp } from "../lib/api";
 import { createCache } from "../lib/cache";
 import { changePhoto, exitPreview, local, privateAccount, read, save, start } from "../lib/preview";
@@ -209,7 +209,7 @@ function Guest() {
       notify("Couldn’t sign out. Please retry.");
     }
   }
-  if (publicApp && (closed || expired)) return <SignIn />;
+  if (publicApp && (closed || expired)) return <ClassicHome key="visitor" />;
   if (closed || expired)
     return (
       <Notice title={privateAccount ? "Session ended" : "Preview ended"}>
@@ -249,6 +249,8 @@ function Guest() {
     return result;
   };
   const showHome = route.id === "home";
+  if (publicApp && showHome)
+    return <ClassicHome key="member" account={s} go={go} leave={leave} error={message} />;
   const editPage = route.id === "edit";
   const compact =
     route.id === "add" ||

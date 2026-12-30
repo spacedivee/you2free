@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#232428">
+  <meta name="description" content="See who's free now and compare Omnivox schedules. Schedule data stays on your device.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UFree">
+  <title>UFree</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="UFree">
+  <meta property="og:title" content="UFree">
+  <meta property="og:description" content="Find who’s free and share Omnivox schedules. Your schedule data stays on your device.">
+  <meta property="og:url" content="/classic/">
+  <meta property="og:image" content="/classic/assets/UFreeLogo_PNG.png?v=90">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="330">
+  <meta property="og:image:height" content="188">
+  <meta property="og:image:alt" content="Official UFree logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="UFree">
+  <meta name="twitter:description" content="Find who’s free and share Omnivox schedules. Your schedule data stays on your device.">
+  <meta name="twitter:image" content="/classic/assets/UFreeLogo_PNG.png?v=90">
+  <meta name="twitter:image:alt" content="Official UFree logo">
+
+  <link rel="manifest" href="manifest.webmanifest?v=90">
+  <!-- Keep crawler-facing favicon URLs stable so search engines can refresh the official logo. -->
+  <link rel="icon" type="image/png" href="assets/icon-192.png" sizes="192x192">
+  <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="stylesheet" href="styles.css?v=179">
+</head>
+<body>
+  <div id="mobileNavBackdrop" class="mobile-nav-backdrop" aria-hidden="true" hidden></div>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-copy">
+        <div class="brand-top-row">
+        <div class="brand-row">
+          <h1 class="brand-title"><img class="brand-logo" src="assets/UFreeLogo_SVG.svg?v=90" width="330" height="188" alt="" fetchpriority="high"><span class="brand-name">UFree?</span></h1>
+        </div>
+        <a class="secondary-button home-return" href="/">YouFree</a><button id="mobileMenuButton" class="secondary-button mobile-menu-button" type="button" aria-label="Open main menu" aria-controls="homeNavigation" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        </div>
+        <p>Find who's free now, or check any time during the week. Optimized for the Omnivox system.</p>
+      </div>
+
+      <div id="homeNavigation" class="home-header-controls">
+        <div class="mobile-nav-heading"><h2 id="mobileNavTitle">Main menu</h2><button id="closeMobileMenuButton" class="secondary-button mobile-menu-button" type="button" aria-label="Close main menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+        <nav class="header-actions" aria-label="Main navigation"><a href="/" class="secondary-button header-data-button">YouFree · Account</a>
+        <button id="scheduleDataButton" class="secondary-button header-data-button" type="button" title="Manage schedule data" aria-label="Schedules"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18"/></svg><span class="nav-button-label">Schedules</span></button>
+        <button id="helpButton" class="secondary-button header-data-button" type="button" title="Help &amp; Tips" aria-label="Help &amp; Tips"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4M12 16h.01"/></svg><span class="nav-button-label">Help &amp; Tips</span></button>
+        <button id="settingsButton" class="secondary-button header-data-button nav-icon-button" type="button" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.28 5.44L10.52 5.06L10.51 2.62L13.49 2.62L13.48 5.06L14.72 5.44L14.72 5.44L15.87 6.05L17.58 4.31L19.69 6.42L17.95 8.13L18.56 9.28L18.56 9.28L18.94 10.52L21.38 10.51L21.38 13.49L18.94 13.48L18.56 14.72L18.56 14.72L17.95 15.87L19.69 17.58L17.58 19.69L15.87 17.95L14.72 18.56L14.72 18.56L13.48 18.94L13.49 21.38L10.51 21.38L10.52 18.94L9.28 18.56L9.28 18.56L8.13 17.95L6.42 19.69L4.31 17.58L6.05 15.87L5.44 14.72L5.44 14.72L5.06 13.48L2.62 13.49L2.62 10.51L5.06 10.52L5.44 9.28L5.44 9.28L6.05 8.13L4.31 6.42L6.42 4.31L8.13 6.05L9.28 5.44Z"/><circle cx="12" cy="12" r="3.2"/></svg><span class="nav-extra-label">Settings</span></button>
+        <button id="homeExportButton" class="secondary-button header-data-button nav-icon-button" type="button" title="Export schedules" aria-label="Export schedules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-8 4-4 4 4M5 13v7h14v-7"/></svg><span class="nav-extra-label">Export</span></button>
+        <button id="homeImportButton" class="secondary-button header-data-button nav-icon-button" type="button" title="Import" aria-label="Import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 13v7h14v-7"/></svg><span class="nav-extra-label">Import</span></button>
+        <button id="undoChangesButton" class="secondary-button header-data-button nav-icon-button" type="button" disabled title="No recent changes to undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h10a7 7 0 0 1 0 14M3 10l5-5M3 10l5 5" transform="translate(0 -3)"/></svg><span class="nav-extra-label">Undo</span></button>
+        </nav>
+        <button id="languageToggleButton" class="secondary-button header-data-button language-toggle-button" type="button" data-no-translate aria-label="Passer en français" title="Passer en français"><img src="assets/flag-fr.svg" width="36" height="24" alt="Français"><span class="visually-hidden">Français</span></button>
+      </div>
+    </header>
+
+    <section class="control-bar panel" aria-label="Schedule controls">
+      <div class="time-selection-row">
+        <select id="daySelect" aria-label="Day">
+          <option>Monday</option>
+          <option>Tuesday</option>
+          <option>Wednesday</option>
+          <option>Thursday</option>
+          <option>Friday</option>
+          <option>Saturday</option>
+          <option>Sunday</option>
+        </select>
+        <input id="timeInput" type="time" step="60" aria-label="Time">
+      </div>
+
+    </section>
+
+    <main class="main-grid">
+      <section class="people-panel panel">
+        <div class="people-heading-row">
+          <h2 id="peopleHeading">Free now</h2>
+          <div class="people-actions">
+            <label class="live-control">
+              <input id="liveToggle" type="checkbox" checked>
+              <span class="live-control-label">Current time</span><svg class="live-control-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </label>
+            <button id="viewToggleButton" class="secondary-button view-icon-button view-mode-button" type="button" aria-label="Show everyone" title="Show everyone" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v3"/></svg><span data-mode-label aria-hidden="true">All</span><span class="visually-hidden" data-toggle-label>Show everyone</span></button>
+            <span class="group-view-controls">
+              <button id="showGroupsToggle" class="secondary-button view-icon-button group-label-button" type="button" aria-label="Show groups" title="Show groups" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="group-toggle-label" aria-hidden="true">GROUP</span><span class="visually-hidden" data-toggle-label>Show groups</span></button>
+              <button id="peopleSearchButton" class="secondary-button view-icon-button people-search-button" type="button" aria-label="Search people" title="Search people" aria-expanded="false" aria-controls="peopleSearchPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+              <button id="manageGroupsButton" class="secondary-button view-icon-button" type="button" aria-label="Manage groups" title="Manage groups" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
+            </span>
+          </div>
+        </div>
+
+        <div id="peopleSearchPanel" class="people-search-panel" role="search" hidden>
+          <label class="visually-hidden" for="peopleSearchInput">Search people by name or nickname</label>
+          <div class="people-search-field"><input id="peopleSearchInput" type="search" placeholder="Search people…" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="peopleSearchStatus"><button id="clearPeopleSearchButton" class="secondary-button" type="button" aria-label="Clear search" title="Clear search" hidden>×</button></div>
+          <p id="peopleSearchStatus" class="people-search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+
+        <p id="personOrderHelp" class="visually-hidden">Drag a person to change their order. On touch screens, hold the card briefly before moving; ordinary scrolling does not reorder it. With a person focused, press Alt and Up or Down arrow to move them. Pinned people stay above unpinned people; reorder within either section. Orders are saved separately for the main list and each group. Undo reverses your last order change.</p>
+        <div id="peopleList" class="people-list" role="list" aria-label="People"></div>
+        <div class="people-list-import">
+          <button id="bottomImportButton" class="secondary-button" type="button" aria-label="Import" title="Import"><span aria-hidden="true">+</span></button>
+        </div>
+      </section>
+
+      <section id="detailPanel" class="detail-panel panel" aria-live="polite">
+        <div class="empty-detail">
+          <div class="empty-symbol" aria-hidden="true">◎</div>
+          <h2>Select someone</h2>
+          <p>Choose a person to see their day.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-legal-footer"><p class="site-legal-links"><a href="legal.html#privacy">Privacy notice</a> · <a href="legal.html#terms">Terms &amp; ownership</a><br><small>© 2026 David Dajbog and Hui En Qian. All rights reserved.</small><br><small>Inspiration from Xander Vatch.</small></p></footer>
+
+  </div>
+
+  <input id="scheduleFileInput" class="visually-hidden" type="file" accept=".json,.JSON,application/json">
+  <input id="schedulePdfInput" class="visually-hidden" type="file" accept=".pdf,application/pdf" multiple>
+  <input id="scheduleImageInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+
+  <div id="scheduleModal" class="modal-backdrop" hidden>
+    <section class="schedule-modal panel" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="scheduleModalTitle">Schedule data</h2>
+          <p>Schedules here stay on this device. Select a person to copy classes to your account.</p>
+        </div>
+        <button id="closeScheduleModal" class="modal-close" type="button" aria-label="Close">×</button>
+      </div>
+
+      <section class="schedule-action-section" aria-labelledby="addPictureTitle">
+        <div class="section-kicker">From a picture</div>
+        <h3 id="addPictureTitle">Read a schedule screenshot</h3>
+        <div data-screenshot-example></div>
+        <p>Upload a clear Omnivox screenshot. No cropping needed. Review before saving.</p>
+        <button id="addScheduleImageButton" class="primary-button wide-action" type="button">Add schedule picture</button>
+        <button id="manualScheduleButton" class="secondary-button wide-action" type="button">Enter schedule manually</button>
+        <div id="imageParserStatus" class="parser-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="imageReview" class="schedule-action-section image-review" aria-labelledby="imageReviewTitle" hidden>
+        <div class="section-kicker">Review</div>
+        <h3 id="imageReviewTitle" tabindex="-1">Check the weekly schedule</h3>
+        <p>Review, then save. Tap a class to edit it. Green gaps are breaks over 10 minutes.</p>
+        <details><summary>Show the original picture</summary><img id="imageReviewPreview" alt="Original schedule for comparison"></details>
+        <label class="field-group review-name"><span>Person's name</span><input id="imageReviewName" type="text" maxlength="120" autocomplete="off" required></label>
+        <div class="review-semester-fields">
+          <label class="field-group"><span>Semester</span><select id="imageReviewSemester"><option value="">Not set</option><option>Winter</option><option>Fall</option></select></label>
+          <label class="field-group"><span>Year</span><input id="imageReviewYear" type="number" min="2000" max="2099" step="1" inputmode="numeric" aria-describedby="semesterHelp"></label>
+          <button id="useCurrentSemesterButton" class="secondary-button" type="button" hidden>Use current semester</button>
+        </div>
+        <p id="semesterHelp" class="semester-help">Check the suggested semester before saving.</p>
+        <div class="review-grid-scroll" tabindex="0" aria-label="Weekly schedule. Scroll horizontally for more days."><div id="reviewGrid" class="review-grid"></div></div>
+        <button id="addReviewClassButton" class="secondary-button" type="button" aria-controls="imageReviewClasses" aria-expanded="false">Add a class</button>
+        <div id="imageReviewClasses" class="review-classes" hidden></div>
+        <div id="imageReviewError" class="parser-status" data-tone="error" role="alert"></div>
+        <div id="duplicatePicturePrompt" class="share-code-panel" role="group" aria-labelledby="duplicatePictureMessage" hidden>
+          <p id="duplicatePictureMessage" role="alert"></p>
+          <div class="modal-actions">
+            <button class="primary-button" type="button" data-duplicate-action="replace">Replace</button>
+            <button class="secondary-button" type="button" data-duplicate-action="both">Keep both</button>
+            <button class="secondary-button" type="button" data-duplicate-action="cancel">Cancel</button>
+          </div>
+        </div>
+        <div id="recognitionReviewNotice" hidden><p id="recognitionReviewSummary" class="parser-status" role="status" aria-live="polite"></p></div>
+        <div class="modal-actions review-actions">
+          <button id="saveImageScheduleButton" class="primary-button" type="button">Save schedule</button>
+          <button id="cancelImageScheduleButton" class="secondary-button" type="button">Cancel</button>
+        </div>
+      </section>
+
+      <section class="schedule-action-section" aria-labelledby="shareCodeTitle">
+        <div class="section-kicker">Send schedules</div>
+        <h3 id="shareCodeTitle">Share schedules</h3>
+        <p>Send a code, link or QR. No cloud storage.</p>
+        <div class="modal-actions database-actions">
+          <button id="exportSchedulesButton" class="secondary-button" type="button">Export</button>
+          <button id="importCodeButton" class="secondary-button" type="button">Import</button>
+        </div>
+        <div id="codeExportPanel" class="share-code-panel" hidden>
+          <p id="exportGroupSummary" class="share-code-note" hidden></p>
+          <div id="exportSelectionControls" class="export-selection-controls">
+            <div class="export-selection-toolbar">
+              <label class="export-person-search"><span class="visually-hidden">Search people to share</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="exportPeopleSearch" type="search" placeholder="Search people" autocomplete="off" aria-controls="exportPeopleList"></label>
+              <button id="exportGroupButton" class="secondary-button export-group-button" type="button" aria-label="Choose a group to share" aria-expanded="false" aria-controls="exportGroupPicker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Group</span></button>
+            </div>
+            <div id="exportGroupPicker" class="export-group-picker" role="group" aria-label="Choose a group to share" hidden></div>
+            <details id="exportSelection" class="export-selection">
+              <summary><span id="exportSelectionToggleLabel">Show people</span><span id="exportSelectionSummary" class="export-selection-summary">Choose people</span><svg class="export-selection-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <label class="share-selection"><input id="selectAllSchedules" type="checkbox"><span>Everyone</span></label>
+              <div id="exportPeopleList" class="export-people-list"></div>
+              <p id="exportPeopleEmpty" class="share-code-note" role="status" hidden>No matching people.</p>
+            </details>
+          </div>
+          <details class="export-encoding-note"><summary>Why does the text code use Chinese characters?</summary><p>Chinese (CJK) characters, plus some Korean symbols, encode the packed timetable in fewer characters than ordinary letters and numbers. Compression can shorten it further. These are data symbols, not translated text or encryption. Copy the whole code unchanged. Links and QR codes use a URL-safe encoding instead.</p></details>
+          <div class="export-generation-actions">
+            <div class="export-action-buttons">
+              <button id="generateCodeButton" class="secondary-button action-icon-button" type="button" title="Generate and copy export code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg><span>Export Code</span></button>
+              <button id="exportQrButton" class="secondary-button action-icon-button toggle-share-qr" type="button" aria-expanded="false" aria-controls="exportQr multipleQrCodes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx=".5"/><rect x="15" y="3" width="6" height="6" rx=".5"/><rect x="3" y="15" width="6" height="6" rx=".5"/><path d="M15 15h3v3h3v3h-6v-3m6-6v3M12 3v3m0 6h-3m3 3v6"/></svg><span data-action-label>Export QR</span></button>
+              <button id="copyExportLinkButton" class="secondary-button action-icon-button copy-share-link" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 2 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/></svg><span>Copy Link</span></button>
+            </div>
+            <details id="exportFieldOptions" class="export-field-options">
+              <summary aria-label="Choose export details" title="Export details">…</summary>
+              <div class="export-options-menu" role="group" aria-label="Additional export details">
+                <label class="share-selection"><input type="checkbox" data-export-field="instructor"><span>Teacher’s full name</span></label>
+                <label class="share-selection"><input type="checkbox" data-export-field="course_code"><span>Course code</span></label>
+                <label class="share-selection"><input type="checkbox" data-export-field="section"><span>Section</span></label>
+                <label class="share-selection"><input type="checkbox" data-export-field="semester"><span>Semester</span></label>
+                <label class="share-selection"><input type="checkbox" data-export-field="extras"><span>Other saved schedule details</span></label>
+                <button class="secondary-button export-include-all" type="button">Include all</button>
+                <p class="share-code-note">More details make larger codes and QRs.</p>
+              </div>
+            </details>
+          </div>
+          <label id="exportCodeField" class="field-group share-code-field" hidden><span>Export code</span><textarea id="exportCodeOutput" rows="5" readonly spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="exportCodeStatus"></textarea></label>
+          <p class="share-code-note">Names, times, classes and rooms by default. Use … to include more. Saved schedules keep all details.</p>
+          <div id="exportCodeStatus" class="parser-status" role="status" aria-live="polite"></div>
+          <div id="exportSharePanel" class="schedule-share-link" hidden>
+            <label class="field-group share-link-field" hidden><span>Share link</span><textarea class="share-link-output" rows="2" readonly spellcheck="false" aria-label="Share link"></textarea></label>
+            <div id="exportQr" class="share-qr" hidden></div>
+            <p class="share-link-status parser-status" role="status" aria-live="polite"></p>
+            <progress id="multipleQrProgress" class="qr-generation-progress" max="100" value="0" aria-label="QR generation progress" hidden></progress>
+            <div id="multipleQrCodes" class="multiple-qr-codes" tabindex="-1" aria-label="Independent schedule QR codes" hidden></div>
+          </div>
+          <div class="modal-actions">
+          </div>
+        </div>
+        <div id="codeImportPanel" class="share-code-panel" hidden>
+          <div data-screenshot-example></div>
+          <button id="importScheduleImageButton" class="primary-button action-icon-button wide-action" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg><span>Import schedule image</span></button>
+          <div id="importImageStatus" class="parser-status" role="status" aria-live="polite"></div>
+          <p id="importCodeHelp">Paste a code or share link. Duplicates are skipped; conflicting schedules need your choice.</p>
+          <label id="importCodeField" class="field-group share-code-field"><span>Code or link from your friend</span><textarea id="importCodeInput" rows="5" maxlength="1800000" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+          <div id="sharedImportPreview" hidden>
+            <p>Choose the schedules to add. Nothing is saved until you confirm.</p>
+            <div id="sharedImportPeople" class="export-people-list"></div>
+          </div>
+          <div id="sharedGroupImport" hidden>
+            <h3>You were shared a group</h3>
+            <p id="sharedGroupSummary"></p>
+            <p>Keep its members in a group, or add everybody individually. Existing schedules are kept; matching people can join the group.</p>
+            <label class="field-group group-name-field"><span>Group name</span><input id="sharedGroupName" type="text" maxlength="60" autocomplete="off"></label>
+            <p id="sharedGroupError" class="parser-status" data-tone="error" role="alert"></p>
+            <div class="modal-actions">
+              <button id="addSharedGroupButton" class="primary-button" type="button">Add to group</button>
+              <button id="addSharedPeopleButton" class="secondary-button" type="button">Add everybody individually</button>
+            </div>
+          </div>
+          <div id="importCodeStatus" class="parser-status" role="status" aria-live="polite"></div>
+          <div id="codeConflictPrompt" class="share-code-panel" role="group" aria-labelledby="codeConflictMessage" hidden>
+            <p id="codeConflictMessage" role="alert"></p>
+            <div class="modal-actions">
+              <button class="secondary-button" type="button" data-code-conflict-action="both">Keep both</button>
+              <button class="primary-button" type="button" data-code-conflict-action="replace">Replace</button>
+              <button class="secondary-button" type="button" data-code-conflict-action="old">Keep old one</button>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="decodeCodeButton" class="primary-button" type="button">Import schedules</button>
+            <button id="closeImportButton" class="secondary-button" type="button">Done</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="storedPeopleSection" class="schedule-action-section people-manager-section" aria-labelledby="peopleManagerTitle">
+        <div class="people-manager-heading">
+          <span id="peopleManagerTitle">Stored on this device</span>
+          <span id="peopleManagerCount" class="count-badge">0</span>
+          <button id="storedPeopleToggle" class="secondary-button stored-people-toggle" type="button" aria-expanded="false" aria-controls="peopleManagerList" aria-label="Show stored people">Show</button>
+        </div>
+        <div id="peopleManagerList" class="people-manager-list" hidden></div>
+      </section>
+
+      <details id="advancedScheduleOptions" class="schedule-advanced-options">
+        <summary class="secondary-button advanced-options-toggle" aria-label="Advanced schedule options" title="Advanced schedule options" aria-controls="advancedSchedulePanel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        </summary>
+        <div id="advancedSchedulePanel" class="advanced-schedule-panel" role="group" aria-label="Advanced schedule options">
+          <p class="advanced-options-note">PDF and JSON imports can replace existing schedules with the same name.</p>
+          <section class="schedule-action-section" aria-labelledby="addScheduleTitle">
+            <div class="section-kicker">Add people</div>
+            <h3 id="addScheduleTitle">Import an Omnivox schedule PDF</h3>
+            <p>Select Omnivox PDFs to add their names and classes automatically.</p>
+            <button id="addSchedulePdfButton" class="primary-button wide-action" type="button">Add schedule PDF</button>
+            <div id="parserStatus" class="parser-status" aria-live="polite"></div>
+          </section>
+
+          <section class="schedule-action-section" aria-labelledby="databaseTitle">
+            <div class="section-kicker">Database</div>
+            <h3 id="databaseTitle">Import or share schedules.json</h3>
+            <p>Import a collection or share a complete backup.</p>
+            <div class="modal-actions database-actions">
+              <button id="importSchedulesButton" class="secondary-button" type="button">Import schedules.json</button>
+              <button id="shareSchedulesButton" class="secondary-button" type="button">Share schedules.json</button>
+            </div>
+          </section>
+
+          <button id="removeSchedulesButton" class="danger-button remove-all-button" type="button">Remove all local schedules</button>
+
+          <p class="privacy-footnote">Picture recognition runs on your device. OCR language files are cached for offline use. Account sync and cloud sharing upload schedule data only when you choose those features.</p>
+
+          <div id="scheduleStorageStatus" class="storage-status"></div>
+
+          <div class="schedule-undo-row">
+            <button id="undoScheduleChangesButton" class="secondary-button" type="button" disabled aria-describedby="undoChangesStatus">Undo</button>
+            <p id="undoChangesStatus" class="status-line" aria-live="polite">No recent changes. Undo keeps the last 20 schedule or order changes until you reload.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <section class="settings-modal panel" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">Settings</h2>
+          <p>Preferences stay on this device and sync with your account while signed in.</p>
+        </div>
+        <button id="closeSettingsModal" class="modal-close" type="button" aria-label="Close settings">×</button>
+      </div>
+
+      <div class="account-settings-shortcuts">
+        <button id="accountReloadButton" class="secondary-button settings-reload-button" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 17.9 17"/></svg><span>Reload</span></button>
+        <button id="accountSettingsButton" class="secondary-button" type="button" hidden>Account Settings</button>
+      </div>
+      <details class="settings-section settings-disclosure notification-settings-section">
+        <summary><h3 id="notificationsTitle">Break alerts</h3></summary>
+        <div class="settings-disclosure-body">
+        <div class="settings-section-heading">
+          <span>Enable notifications</span>
+          <label class="switch-control" for="breakNotificationToggle">
+            <input id="breakNotificationToggle" type="checkbox">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            <span class="visually-hidden">Enable long break notifications</span>
+          </label>
+        </div>
+
+        <p class="settings-description">Get notified when friends start breaks over 10 minutes between classes.</p>
+
+        <div id="notificationPermissionStatus" class="notification-status" aria-live="polite"></div>
+
+        <div class="settings-inline-actions">
+          <button id="testNotificationButton" class="secondary-button" type="button">Test notification</button>
+        </div>
+
+        <p class="settings-note">Keep the app running for alerts. On iPhone, add it to your Home Screen.</p>
+        </div>
+      </details>
+
+      <details class="settings-section settings-disclosure">
+        <summary class="people-notification-heading">
+          <div>
+            <h3 id="notificationPeopleTitle">Names, pins & bells</h3>
+            <span class="settings-summary-note">Friends list</span>
+          </div>
+          <span id="notificationPeopleCount" class="count-badge">0</span>
+        </summary>
+        <div class="settings-disclosure-body">
+        <p class="settings-description">Pin favorites, mute alerts or set nicknames.</p>
+        <div id="notificationPeopleList" class="notification-people-list people-preferences-list"></div>
+        </div>
+      </details>
+
+      <details class="settings-section settings-disclosure appearance-settings-section" open>
+        <summary><h3 id="appearanceTitle">Appearance</h3></summary>
+        <div class="settings-disclosure-body">
+        <div class="theme-mode-group" aria-label="Light or dark mode">
+          <button id="lightThemeButton" class="theme-mode-button" type="button" aria-label="Use light mode" aria-pressed="false"><span aria-hidden="true">☀</span> Light</button>
+          <button id="darkThemeButton" class="theme-mode-button" type="button" aria-label="Use dark mode" aria-pressed="true"><span aria-hidden="true">☾</span> Dark</button>
+        </div>
+
+        <div class="theme-template-label">Color</div>
+        <div id="colorThemeGrid" class="color-theme-grid" role="group" aria-label="Color theme">
+          <button class="color-theme-card" type="button" data-color-theme="blue" aria-pressed="true">
+            <span class="theme-swatch blue" aria-hidden="true"></span><strong>Neutral</strong>
+          </button>
+          <button class="color-theme-card" type="button" data-color-theme="violet" aria-pressed="false">
+            <span class="theme-swatch violet" aria-hidden="true"></span><strong>Violet</strong>
+          </button>
+          <button class="color-theme-card" type="button" data-color-theme="rose" aria-pressed="false">
+            <span class="theme-swatch rose" aria-hidden="true"></span><strong>Rose</strong>
+          </button>
+          <button class="color-theme-card" type="button" data-color-theme="mint" aria-pressed="false">
+            <span class="theme-swatch mint" aria-hidden="true"></span><strong>Mint</strong>
+          </button>
+          <button class="color-theme-card" type="button" data-color-theme="orange" aria-pressed="false">
+            <span class="theme-swatch orange" aria-hidden="true"></span><strong>Amber</strong>
+          </button>
+        </div>
+        </div>
+      </details>
+      <p class="site-legal-links"><a href="legal.html#privacy">Privacy notice</a> · <a href="legal.html#terms">Terms &amp; ownership</a><br><small>© 2026 David Dajbog and Hui En Qian. All rights reserved.</small><br><small>Inspiration from Xander Vatch.</small></p>
+
+    </section>
+  </div>
+
+  <div id="groupsModal" class="modal-backdrop" hidden>
+    <section class="schedule-modal groups-modal panel" role="dialog" aria-modal="true" aria-labelledby="groupsModalTitle">
+      <div class="modal-header">
+        <div><h2 id="groupsModalTitle">Manage groups</h2><p>People can belong to multiple groups.</p></div>
+        <button id="closeGroupsModal" class="modal-close" type="button" aria-label="Close groups">×</button>
+      </div>
+      <button id="newGroupButton" class="primary-button" type="button">New group</button>
+      <div id="groupsManagerList" class="groups-manager-list"></div>
+      <form id="groupForm" class="group-form" hidden>
+        <h3 id="groupFormTitle">New group</h3>
+        <label class="group-name-field"><span>Group name</span><input id="groupNameInput" type="text" maxlength="60" autocomplete="off" required></label>
+        <p id="groupMembersInstructions">Choose members.</p>
+        <div id="groupMembersList" class="group-members-list"></div>
+        <p id="groupFormError" class="parser-status" data-tone="error" role="alert"></p>
+        <div class="modal-actions">
+          <button class="primary-button" type="submit">Save group</button>
+          <button id="cancelGroupButton" class="secondary-button" type="button">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="groupWeekModal" class="modal-backdrop" hidden>
+    <section class="schedule-modal group-week-modal panel" role="dialog" aria-modal="true" aria-labelledby="groupWeekTitle">
+      <div class="modal-header">
+        <div><div class="section-kicker">Group availability</div><h2 id="groupWeekTitle">Weekly availability</h2><p id="groupWeekSummary"></p></div>
+        <button id="closeGroupWeekModal" class="modal-close" type="button" aria-label="Close group availability">×</button>
+      </div>
+      <p class="group-week-note">Darker blocks mean more people are free. Select a block for exact times and people.</p>
+      <div id="groupWeekLegend" class="group-week-legend" aria-label="Availability color key"></div>
+      <div class="review-grid-scroll" tabindex="0" aria-label="Group weekly availability. Scroll horizontally for more days."><div id="groupWeekGrid" class="review-grid group-week-grid"></div></div>
+      <section id="groupSlotDetails" class="group-slot-details" aria-live="polite"><p>Select a time block to see the people available.</p></section>
+    </section>
+  </div>
+
+  <div id="personWeekModal" class="modal-backdrop" hidden>
+    <section class="schedule-modal person-week-modal panel" role="dialog" aria-modal="true" aria-labelledby="personWeekTitle">
+      <div class="modal-header">
+        <div><div class="section-kicker">Full schedule</div><h2 id="personWeekTitle"></h2><p id="personWeekSemester" class="schedule-semester"></p></div>
+        <button id="closePersonWeekModal" class="modal-close" type="button" aria-label="Close full schedule">×</button>
+      </div>
+      <p id="personWeekEmpty" class="settings-description" hidden>No classes scheduled.</p>
+      <div class="review-grid-scroll" tabindex="0" aria-label="Full weekly schedule. Scroll horizontally for more days."><div id="personWeekGrid" class="review-grid person-week-grid"></div></div>
+    </section>
+  </div>
+
+  <div id="helpModal" class="modal-backdrop" hidden>
+    <section class="settings-modal help-modal panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-header"><h2 id="helpTitle">Help &amp; Tips</h2><button id="closeHelpModal" class="modal-close" type="button" aria-label="Close help">×</button></div>
+      <div data-screenshot-example></div>
+      <div class="help-topics" aria-label="Using UFree">
+        <details class="help-topic"><summary>Cloud schedule limit</summary><p>Your account can upload up to 100 schedules. Additional schedules stay on this device and are marked Device only. A temporary message warns you when this happens. These schedules cannot be sent through cloud links or username deliveries, but Offline Sharing still supports codes, QR codes and links. Removing a cloud schedule frees a slot for a device-only schedule at the next sync. Live friend schedules do not use upload slots.</p></details>
+        <details class="help-topic"><summary>Add your first schedule</summary><p>Open the main menu, then Schedules. Import an Omnivox screenshot, PDF or JSON file, or create a timetable manually. Picture recognition runs on your device. Review the name, semester, days, start and end times, courses and rooms before saving. Correct any recognition mistakes.</p></details>
+        <details class="help-topic"><summary>Find who is free</summary><p>Current time checks availability using the clock. Turn it off to choose another day and time, including weekends. All shows everyone; Free shows available people. Class Soon means a short gap before the next class. Use the magnifying glass beside GROUP to search names and nicknames. Leaving the search field clears the filter. Select a name for today’s classes and the next class, or choose Full schedule to see the week.</p></details>
+        <details class="help-topic"><summary>With or without an account</summary><p>Without an account, UFree uses schedules saved in this browser on this device. Signing in combines these with your account and syncs changes. Ordinary schedules remain on the device after signing out. Live friend schedules belong to the signed-in account: they are removed when you sign out or switch accounts and return when you sign back in. Importing a friend’s schedule as a fixed copy does not make it live.</p></details>
+        <details class="help-topic"><summary>Friends and live schedules</summary><p>When signed in, open Friends from the main menu, then Find accounts. Send a friend request; the other person must accept before either selected personal schedule is shared. Choose yours in Account → Your personal schedule. Friends appear as @username in the main list. Their schedules refresh when you sign in or open UFree and during sync. Use a friend’s three-dot menu to add a private note, remove the friend or block them. Notes appear beside their username and only you can see them.</p></details>
+        <details class="help-topic"><summary>Share through the cloud</summary><p>When signed in, Export in the main menu opens Cloud sharing. Everyone is selected at first. Search names, use Group to select a group’s members, or expand Show people to choose individuals. Create 48-hour link / code creates a fixed snapshot, shows it below the button and tries to copy the code automatically. A popup confirms copying or asks you to copy from the box. Anyone with the link or code can retrieve the snapshot until it expires. Cloud snapshots include all saved schedule details and do not receive later edits. Open the three-dot menu beside Close for sharing information or Offline Sharing.</p></details>
+        <details class="help-topic"><summary>Send by username and check Inbox</summary><p>In Cloud sharing, choose schedules, enter the recipient’s username and press Send by username. UFree checks the account and sends if it is available. A temporary popup reports success or a problem. The recipient opens Account → Inbox to accept or decline the schedules. Accepting imports a fixed copy, not a live friendship. Friend requests also appear in Inbox. If there is nothing pending, pressing Inbox shows “Inbox is empty.”</p></details>
+        <details class="help-topic"><summary>Import a shared schedule</summary><p>Open a received link, scan a QR code with your phone camera, or paste a link or code into Import. Ordinary links and QR codes can add schedules automatically; pasted codes offer review and conflict choices. Cloud links and codes must still be valid. Group shares ask whether to keep the named group or add its members individually. Review imported names and classes. Received snapshots stay fixed even if the sender changes their schedule.</p></details>
+        <details class="help-topic"><summary>Edit or delete a schedule</summary><p>Open Schedules and expand the saved schedules list to edit or remove a timetable. You can also select a person on the main page and use the trash icon in their details. While signed in, deleting an ordinary schedule also removes it from your cloud account when the change syncs. Offline changes wait for a connection. Deleting your selected personal schedule also stops sharing that schedule live; choose and sync a replacement in Account. Live friend schedules are read-only: manage them in Friends. Other people’s saved independent copies are not deleted.</p></details>
+        <details class="help-topic"><summary>Reload and offline changes</summary><p>Open Settings → Reload to refresh your account manually. The circular arrow spins while the request runs; a popup reports the result. Reload is available while signed in. You can read cached schedules and make ordinary schedule changes offline. Reconnect and reload to send pending changes and receive updates. Conflicting schedule edits may be kept as separate copies so you can review them. If cloud requests are temporarily unavailable, keep your device data and try again later.</p></details>
+        <details class="help-topic"><summary>Groups and shared availability</summary><p>Turn on GROUP to browse by group. Use the group management control to create or edit groups; a person can belong to several. Removing a member does not delete their schedule. Expand a group to see its members. Its three-dot menu offers ordering, weekly availability and Share Group. Share Group uses offline Code, QR and Link tools and can include the group’s name. A recipient can keep the group or import members individually. Group preferences also control whether ungrouped people appear.</p></details>
+        <details class="help-topic"><summary>Offline sharing: codes, QR and links</summary><p>Without an account, Export opens the offline sharing tools. While signed in, choose Export → three-dot menu → Offline Sharing. Select people using search, Group or Show people. Export Code creates text, Export QR creates one or more scannable codes, and Copy Link creates a URL. Use the export-details menu to choose extra saved fields. A person’s Share action exports only their schedule. These are fixed copies: anyone holding them can read or reshare the included details.</p></details>
+        <details class="help-topic"><summary>Personalize, pin and reorder</summary><p>Settings contains appearance, nicknames, pinned people and notification preferences. Friend notes are edited in Friends, not by renaming the account. Drag a person to reorder them on desktop, or hold and move their card on a touch screen. With a name focused, Alt + Up or Down moves it by keyboard. Groups keep their own order; pinned people stay above unpinned people. Undo reverses recent schedule or ordering changes during the current page session.</p></details>
+        <details class="help-topic"><summary>Accounts, passwords and blocked users</summary><p>Open Account from the main menu, or Settings → Account Settings. Signup requires a listed CEGEP or college; search the chooser instead of typing a custom school. Switching between Sign in and Create account keeps the username and password you entered. Usernames ignore letter case: David and david are the same account. Passwords remain case-sensitive, and there is no password recovery. Sign in again lets you enter credentials again or switch accounts. Sessions expire after three days without online account use; regular use extends them up to 30 days from sign-in. Block or unblock a username also lists the accounts you blocked. Delete account removes your account’s cloud data, but keeps ordinary device schedules and other people’s independent copies.</p></details>
+        <details class="help-topic"><summary>Break notifications</summary><p>Open Settings → Break alerts and allow browser notifications if you want alerts for long breaks. You can mute individual people. Keep UFree open for its time checks; do not rely on it as a background alarm. Availability and alerts depend on the saved class times, so correct missing or inaccurate classes first.</p></details>
+        <details class="help-topic"><summary>Backups and troubleshooting</summary><p>Keep a JSON backup or offline export before clearing browser data, changing browsers or moving to another device. Account sync helps across devices, but is not a substitute for a backup. Undo does not survive closing or reloading the page. If an imported timetable looks wrong, review its semester, days and times in Schedules. If a cloud code has expired, ask the sender for a new one. If copying is blocked, select and copy the displayed code manually.</p></details>
+      </div>
+      <section class="help-privacy" aria-labelledby="privacyNoticeTitle">
+        <h3 id="privacyNoticeTitle">Privacy Notice</h3>
+        <p>Picture recognition runs on your device. Signing in syncs this device’s schedules with your account. Sharing and friendship can reveal schedule details to other people. Cloud data is not end-to-end encrypted.</p>
+        <p><a href="legal.html#privacy">Read the privacy notice</a> · <a href="legal.html#terms">Terms &amp; ownership</a></p>
+      </section>
+      <p class="help-feedback">Have an idea, found a bug, or want to suggest an improvement? Send feedback to <a href="mailto:ufree_info@proton.me">ufree_info@proton.me</a>.</p>
+      <p class="site-legal-links"><a href="legal.html#privacy">Privacy notice</a> · <a href="legal.html#terms">Terms &amp; ownership</a><br><small>© 2026 David Dajbog and Hui En Qian. All rights reserved.</small><br><small>Inspiration from Xander Vatch.</small></p>
+
+
+    </section>
+  </div>
+
+  <div id="personQuickShareModal" class="modal-backdrop" hidden>
+    <section class="schedule-modal person-quick-share-modal panel" role="dialog" aria-modal="true" aria-labelledby="personQuickShareTitle">
+      <div class="modal-header"><div><h2 id="personQuickShareTitle">Share schedule</h2><p>Only this person's schedule will be exported.</p></div><button id="closePersonQuickShare" class="modal-close" type="button" aria-label="Close person sharing">×</button></div>
+      <details class="export-encoding-note"><summary>Why does the text code use Chinese characters?</summary><p>Chinese (CJK) characters, plus some Korean symbols, encode the packed timetable in fewer characters than ordinary letters and numbers. Compression can shorten it further. These are data symbols, not translated text or encryption. Copy the whole code unchanged. Links and QR codes use a URL-safe encoding instead.</p></details>
+      <div class="export-generation-actions">
+        <div class="export-action-buttons">
+          <button id="personQuickCodeButton" class="secondary-button action-icon-button" type="button" title="Generate and copy text code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg><span>Text Code</span></button>
+          <button id="personQuickQrButton" class="secondary-button action-icon-button" type="button" aria-expanded="false" aria-controls="personQuickQr personQuickQrCodes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx=".5"/><rect x="15" y="3" width="6" height="6" rx=".5"/><rect x="3" y="15" width="6" height="6" rx=".5"/><path d="M15 15h3v3h3v3h-6v-3m6-6v3M12 3v3m0 6h-3m3 3v6"/></svg><span>QR Code</span></button>
+          <button id="personQuickUrlButton" class="secondary-button action-icon-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 2 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/></svg><span>URL</span></button>
+        </div>
+        <details id="personQuickExportFields" class="export-field-options">
+          <summary aria-label="Choose export details" title="Export details">…</summary>
+          <div class="export-options-menu" role="group" aria-label="Additional export details">
+            <label class="share-selection"><input type="checkbox" data-export-field="instructor"><span>Teacher’s full name</span></label>
+            <label class="share-selection"><input type="checkbox" data-export-field="course_code"><span>Course code</span></label>
+            <label class="share-selection"><input type="checkbox" data-export-field="section"><span>Section</span></label>
+            <label class="share-selection"><input type="checkbox" data-export-field="semester"><span>Semester</span></label>
+            <label class="share-selection"><input type="checkbox" data-export-field="extras"><span>Other saved schedule details</span></label>
+            <button class="secondary-button export-include-all" type="button">Include all</button>
+            <p class="share-code-note">More details make larger codes and QRs.</p>
+          </div>
+        </details>
+      </div>
+      <p class="share-code-note">Names, times, classes and rooms by default. Anyone with the URL, QR or code can read this schedule.</p>
+      <div id="personQuickCodeField" class="share-code-panel" hidden>
+        <label class="field-group share-code-field"><span>Text code</span><textarea id="personQuickCode" rows="4" readonly spellcheck="false" autocapitalize="off"></textarea></label>
+      </div>
+      <div id="personQuickSharePanel" class="schedule-share-link" hidden>
+        <label class="field-group share-link-field"><span>URL</span><textarea class="share-link-output" rows="2" readonly spellcheck="false" aria-label="Schedule URL"></textarea></label>
+        <div id="personQuickQr" class="share-qr" hidden></div>
+        <p class="share-link-status parser-status" role="status" aria-live="polite"></p>
+        <progress class="qr-generation-progress" max="100" value="0" aria-label="QR generation progress" hidden></progress>
+        <div id="personQuickQrCodes" class="multiple-qr-codes" tabindex="-1" aria-label="Independent schedule QR codes" hidden></div>
+      </div>
+      <p id="personQuickShareStatus" class="parser-status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <div id="personGroupModal" class="modal-backdrop" hidden>
+    <section class="schedule-modal person-group-modal panel" role="dialog" aria-modal="true" aria-labelledby="personGroupTitle">
+      <div class="modal-header"><h2 id="personGroupTitle">Add to group</h2><button id="closePersonGroup" class="modal-close" type="button" aria-label="Close add to group">×</button></div>
+      <form id="personGroupForm">
+        <label id="personGroupField" class="field-group"><span>Existing group</span><select id="personGroupSelect" required></select></label>
+        <p id="personGroupEmpty" class="settings-description" hidden></p>
+        <div class="modal-actions"><button id="savePersonGroup" class="primary-button" type="submit">Add to group</button><button id="personGroupManage" class="secondary-button" type="button">Manage groups</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div id="firstScheduleWelcome" class="modal-backdrop first-schedule-welcome" hidden>
+    <section class="first-schedule-card panel" role="dialog" aria-modal="true" aria-labelledby="firstScheduleWelcomeTitle" aria-describedby="firstScheduleWelcomeBody">
+      <h2 id="firstScheduleWelcomeTitle" tabindex="-1">Now, add your friends!</h2>
+      <p id="firstScheduleWelcomeBody">Local schedules stay on this device. Friends can send their timetable by link, QR code or text code. Optional accounts add cloud sync and mutual personal-schedule sharing with explicit approval.</p>
+      <div class="first-schedule-actions">
+        <button id="copyFirstScheduleLink" class="primary-button" type="button">Copy My Link to Invite Them</button>
+        <button id="importFriendsSchedules" class="primary-button" type="button" hidden>Import friends’ schedules</button>
+        <button id="closeFirstScheduleWelcome" class="secondary-button" type="button">Got it / Close</button>
+      </div>
+      <p id="firstScheduleWelcomeStatus" class="first-schedule-status" role="status" aria-live="polite"></p>
+      <textarea id="firstScheduleLinkFallback" class="first-schedule-link" rows="3" readonly aria-label="Your schedule invite link" spellcheck="false" autocapitalize="off" hidden></textarea>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
+
+  <template id="dataSetupTemplate">
+    <div class="data-setup">
+      <button class="data-setup-icon add-picture" type="button" aria-label="Add schedule picture" title="Add schedule picture"><span aria-hidden="true">＋</span></button>
+      <h3 class="data-setup-title">Add your first schedule</h3>
+      <p class="data-setup-message">Add a schedule picture or create a schedule manually to get started.</p>
+      <div class="setup-actions">
+        <button class="primary-button add-picture" type="button">Add schedule picture</button>
+        <button class="secondary-button create-schedule" type="button">Create manually</button>
+      </div>
+      <p class="local-only-note"><span aria-hidden="true">●</span> Schedules here stay on this device.</p>
+    </div>
+  </template>
+
+  <template id="screenshotExampleTemplate">
+    <details class="help-topic screenshot-example">
+      <summary>How your screenshot should look</summary>
+      <div class="screenshot-example-content">
+        <p>Keep every weekday heading, the full time column, and the entire timetable visible.</p>
+        <p>Use a clear, upright screenshot. Do not cut off classes or times. Your courses and times can be different from this example.</p>
+        <figure><img src="assets/examples/schedule-screenshot.jpg" width="730" height="999" loading="lazy" decoding="async" alt="Example of a clear weekly timetable with all weekday headings, times, and class blocks visible."><figcaption>Example screenshot: include the complete timetable.</figcaption></figure>
+      </div>
+    </details>
+  </template>
+
+  <div id="screenshotGuideModal" class="modal-backdrop screenshot-guide-modal" hidden>
+    <section class="panel screenshot-guide-card" role="dialog" aria-modal="true" aria-labelledby="screenshotGuideTitle" aria-describedby="screenshotGuideStatus">
+      <h2 id="screenshotGuideTitle" tabindex="-1">Before your first screenshot</h2>
+      <div data-screenshot-example></div>
+      <p id="screenshotGuideStatus" class="screenshot-guide-status" role="status" aria-live="polite">Loading the screenshot example…</p>
+      <div class="screenshot-guide-actions">
+        <button id="screenshotGuideRetry" class="secondary-button" type="button" hidden>Try again</button>
+        <button id="screenshotGuideCancel" class="secondary-button" type="button">Cancel</button>
+        <button id="screenshotGuideContinue" class="primary-button" type="button" disabled>Choose screenshot</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="importProgressOverlay" class="modal-backdrop import-progress-overlay" role="dialog" aria-modal="true" aria-labelledby="importProgressTitle" aria-describedby="importProgressMessage" tabindex="-1" hidden>
+    <div class="import-progress-card">
+      <div class="import-progress-spinner" aria-hidden="true"></div>
+      <h2 id="importProgressTitle">Importing schedules</h2>
+      <p id="importProgressMessage" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p class="import-progress-note">Please wait until the import finishes.</p>
+      <form id="importPictureNameForm" class="import-picture-name" hidden>
+        <label class="field-group"><span>While you wait, name this schedule</span><input id="importPictureName" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-describedby="importPictureNameHelp" placeholder="Person's name"></label>
+        <p id="importPictureNameHelp" class="import-progress-note">Your name will carry over. If you're typing when loading finishes, we'll wait for you.</p>
+        <button id="finishImportPictureName" class="secondary-button" type="submit">Done entering name</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="bootstrap.js"></script>
+  <script src="gsap.min.js" defer></script>
+  <script src="i18n-fr.js?v=180" defer></script>
+  <script src="i18n.js?v=127" defer></script>
+  <script src="schedule-image-guide.js?v=132" defer></script>
+  <script src="schedule-parser.js?v=112" defer></script>
+  <script src="schedule-dated-image-parser.js?v=121" defer></script>
+  <script src="schedule-image-parser.js?v=110" defer></script>
+  <script src="schedule-availability.js?v=90" defer></script>
+  <script src="schedule-share-code.js?v=120" defer></script>
+  <script src="assets/qr/qrcodegen.js?v=90" defer></script>
+  <script src="schedule-groups.js?v=90" defer></script>
+  <script src="schedule-qr-batches.js?v=126" defer></script>
+  <script src="app.js?v=181" defer></script>
+</body>
+</html>
+
+
+
+
+
+
+
+

@@ -44,6 +44,8 @@ app.use("*", async (c, next) => {
   const url = new URL(c.req.url);
   if (c.env.TARGET !== "accounts" || url.host !== c.env.HOST || url.protocol !== "https:")
     throw new Rejection("forbidden");
+  if (url.pathname === "/classic") return c.redirect("/classic/" + url.search, 302);
+  if (url.pathname.startsWith("/classic/")) return c.env.ASSETS.fetch(c.req.raw);
   if (!url.pathname.startsWith("/api/") && !["/existing", "/return"].includes(url.pathname)) {
     const asset =
       c.req.header("Sec-Fetch-Mode") === "navigate" && !url.pathname.includes(".")
