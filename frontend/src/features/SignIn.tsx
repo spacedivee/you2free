@@ -21,8 +21,8 @@ async function post(path: string, body: unknown) {
     );
   return response.json();
 }
-export function SignIn() {
-  const [create, toggle] = useState(location.pathname !== "/exit");
+export function SignIn({ register = true }: { register?: boolean }) {
+  const [create, toggle] = useState(register);
   const [busy, wait] = useState(false);
   const [error, warn] = useState("");
   async function submit(username?: string) {
@@ -37,7 +37,12 @@ export function SignIn() {
         : await startAuthentication({ optionsJSON });
       await post("finish", proof);
       new BroadcastChannel("youfree-local-exit").postMessage("exit");
-      location.replace("/");
+      const start = sessionStorage.getItem("scheduleAction");
+      location.replace(
+        start === "classic" || start === "manual" || start === "scan"
+          ? "/academics?start=" + start
+          : "/",
+      );
     } catch (e) {
       warn(
         e instanceof Error && e.name === "Error"
@@ -48,20 +53,9 @@ export function SignIn() {
     }
   }
   return (
-    <main className="entry">
+    <div className="entry">
       <div className="entryCard">
-        <div className="brand">
-          YouFree<span>.</span>
-        </div>
-        <h1>
-          {create ? "Create account" : "Welcome back"}
-          <span>.</span>
-        </h1>
-        <p>
-          {create
-            ? "Choose a username so friends can find you."
-            : "Use the passkey you saved when you joined."}
-        </p>
+        <h2>{create ? "Create account" : "Sign in"}</h2>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -84,9 +78,7 @@ export function SignIn() {
                 pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}"
                 required
               />
-              <small>
-                3–24 characters. Start with a letter and use letters, numbers or underscores.
-              </small>
+              <small>3–24 letters, numbers or underscores. Start with a letter.</small>
             </label>
           )}
           <button className="primary" disabled={busy} type="submit">
@@ -95,12 +87,7 @@ export function SignIn() {
             <ArrowRight size={18} />
           </button>
           {error && <p role="alert">{error}</p>}
-          {create && (
-            <small>
-              Save your passkey to sign in on other devices. Without it, you can’t recover this
-              account.
-            </small>
-          )}
+          {create && <small>Keep your passkey. There’s no account recovery yet.</small>}
         </form>
         <button
           type="button"
@@ -113,8 +100,8 @@ export function SignIn() {
         >
           {create ? "Already have an account? Sign in" : "Create account"}
         </button>
-        <a href="/existing">Sign in with my original YouFree account</a>
+        <a href="/existing">Original YouFree account</a>
       </div>
-    </main>
+    </div>
   );
 }

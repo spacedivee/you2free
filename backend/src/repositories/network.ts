@@ -1,5 +1,6 @@
+import { add, range } from "../../../shared/calendar";
 import { authorize, comparison, recommend } from "../../../shared/planner";
-import { applySocial, type Demo, envelope, project } from "../../../shared/social";
+import { applySocial, type Demo, envelope, granted, project } from "../../../shared/social";
 import { Rejection, readJson } from "../middleware/problem";
 import { calendarRange } from "./calendar";
 
@@ -123,4 +124,28 @@ export async function compareAccounts(db: D1Database, actor: string, req: Reques
         Date.now(),
       )
     : unavailable();
+}
+
+// Share only availability windows. Personal entries and academic details stay with their owner.
+export async function sharedDay(db: D1Database, actor: string, req: Request) {
+  const params = new URL(req.url).searchParams;
+  const id = params.get("person") ?? "";
+  const day = range.parse({
+    start: params.get("start"),
+    end: params.get("end"),
+    zone: params.get("zone"),
+  });
+  if (day.end !== add(day.start, 1)) throw new Rejection("invalid");
+  const { graph, rows } = await network(db, actor);
+  const member = rows.find((p) => p.id === id);
+  if (!member || !granted(graph, id, actor)) throw new Rejection("forbidden");
+  const data = await calendarRange(db, member.owner, day, { ...graph, actor: id });
+  const valid = await db
+    .prepare(
+      "SELECT 1 FROM preview_viewer v JOIN yf_account a ON a.owner=v.id WHERE a.person=? AND v.version=? AND v.visible=1 AND v.sharing=1 AND (SELECT version FROM preview_social WHERE owner='network')=?",
+    )
+    .bind(id, member.version, graph.revision)
+    .first();
+  if (!valid) throw new Rejection("forbidden");
+  return data.availability?.map(({ start, end, status }) => ({ start, end, status })) ?? null;
 }

@@ -1,0 +1,342 @@
+.original {
+  min-height: 100dvh;
+  background: #232428;
+  color: #f2f3f5;
+  font:
+    16px / 1.45 -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Display",
+    "SF Pro Text",
+    Inter,
+    system-ui,
+    sans-serif;
+  --accent: #a8b8ff;
+  --muted: #b6bac3;
+  --paper: #232428;
+  --ink: #f2f3f5;
+  --focus: #a8b8ff;
+}
+.og-shell {
+  max-width: 1100px;
+  margin: auto;
+  padding: 28px;
+}
+.original header,
+.og-tools,
+.original h1,
+.og-toolbar,
+.og-toolbar label,
+.og-first > div,
+.og-person,
+.og-detail > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.original header,
+.og-detail > div {
+  justify-content: space-between;
+}
+.original h1 {
+  font: 500 52px / 1.1 system-ui;
+  letter-spacing: -0.025em;
+  gap: 16px;
+  margin: 0;
+}
+.original h1 img {
+  width: 112px;
+  height: auto;
+}
+.original h2,
+.original h3 {
+  font: 500 19px / 1.35 system-ui;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.original p {
+  color: var(--muted);
+}
+.original .og-intro {
+  font-size: 14px;
+  margin: 8px 0 20px;
+}
+.original button,
+.og-menu a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #303136;
+  border-radius: 7px;
+  padding: 0 12px;
+  color: #f2f3f5;
+  min-height: 42px;
+  font: 500 15px system-ui;
+  text-decoration: none;
+}
+.original button:not(:disabled):hover,
+.og-menu a:hover {
+  background: #3b3d44;
+}
+.original button[aria-pressed="true"] {
+  background: #484c61;
+}
+.original button:disabled {
+  opacity: 0.55;
+}
+.original button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+.og-tools button:last-child {
+  width: 44px;
+  height: 44px;
+}
+.og-tools button:last-child svg {
+  width: 21px;
+  height: 21px;
+}
+.og-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 400px;
+}
+.original input:not([type="checkbox"]),
+.original select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  height: 38px;
+  min-height: 38px;
+  background: #35373e;
+  border-radius: 7px;
+  border: none;
+  color: #f2f3f5;
+  font: 16px system-ui;
+}
+.og-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(340px, 4fr);
+  gap: 24px;
+  margin-top: 12px;
+}
+.og-toolbar {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.og-toolbar h2 {
+  margin-right: auto;
+}
+.og-toolbar label {
+  font-size: 13px;
+  cursor: pointer;
+  gap: 6px;
+}
+.original .og-toolbar input {
+  appearance: auto;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #a8b8ff;
+}
+.og-toolbar button {
+  font-size: 14px;
+  padding: 0 11px;
+}
+.og-toolbar button:nth-last-child(2) {
+  font-size: 12px;
+}
+.og-toolbar svg {
+  width: 16px;
+}
+.og-first,
+.og-empty,
+.og-none {
+  text-align: center;
+}
+.og-first {
+  padding: 42px 0;
+}
+.og-first > div {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0 8px;
+}
+.original .og-first > button:first-child {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  margin-bottom: 14px;
+  background: #474b5e;
+  color: #a8b8ff;
+}
+.og-first > button:first-child svg,
+.og-plus svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.6;
+}
+.original .og-first > div button:first-child {
+  background: #4e5368;
+  color: #fff;
+}
+.original .og-first > div button:first-child:hover {
+  background: #606886;
+}
+.original .og-link,
+.original .entryCard .text {
+  font-size: 14px;
+  color: #c2ceff;
+  background: none;
+  text-decoration: underline;
+}
+.og-empty {
+  padding-top: 72px;
+}
+.og-empty span {
+  display: block;
+  font: 36px system-ui;
+  color: #9399a5;
+  margin-bottom: 6px;
+}
+.og-empty p {
+  margin-top: 5px;
+}
+.original .og-person {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 15px 18px;
+  gap: 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+}
+.og-person i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  color: #9399a5;
+}
+.original [data-state="Free"] {
+  color: #9fe2bc;
+}
+.original [data-state="Busy"],
+.original [data-state="Tentative"] {
+  color: #e1bb80;
+}
+.og-person b,
+.og-person small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.og-person small {
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 5px;
+}
+.og-person strong {
+  margin-left: auto;
+  font-size: 13px;
+}
+.og-group,
+.og-detail {
+  padding: 10px 0;
+}
+.og-detail > div {
+  background: #303136;
+  border-radius: 7px;
+  padding: 12px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.og-detail > div[aria-current] {
+  box-shadow: inset 3px 0 #a8b8ff;
+}
+.original .og-plus {
+  display: flex;
+  margin: 20px auto;
+  width: 52px;
+  height: 52px;
+}
+.original dialog {
+  padding: 0;
+  background: #27282d;
+  color: inherit;
+  border: 0;
+  border-radius: 12px;
+  margin: auto;
+  max-width: 95vw;
+}
+.original dialog::backdrop {
+  background: #0007;
+}
+.original .og-menu {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: 360px;
+  border-radius: 0;
+}
+.og-menu section {
+  padding: 20px 16px;
+  display: grid;
+  gap: 8px;
+}
+.og-menu header {
+  margin-bottom: 12px;
+}
+.og-menu section > button,
+.og-menu a {
+  justify-content: flex-start;
+  min-height: 48px;
+  gap: 12px;
+}
+.og-auth .og-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.original .entry {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+.original .entryCard {
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  width: min(410px, 94vw);
+  padding: 32px;
+}
+.original .entryCard h2 {
+  margin-bottom: 22px;
+  font-size: 24px;
+}
+.original .entryCard .primary {
+  width: 100%;
+  margin: 18px auto 10px;
+  background: #a8b8ff;
+  color: #17181d;
+}
+.original .entryCard .primary:hover {
+  background: #c3ceff;
+}
+.original .entryCard .text {
+  display: block;
+  margin: 8px auto;
+}
+@media (max-width: 900px) {
+  .og-grid {
+    grid-template-columns: 1fr;
+  }
+  .og-empty {
+    display: none;
+  }
+}

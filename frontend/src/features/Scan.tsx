@@ -71,6 +71,41 @@ export function Scan({
     warn("");
     dirty.current = false;
   }
+  const [classic, offer] = useState(() => !!sessionStorage.getItem("classicMeetings"));
+  function review(cells: Cell[]) {
+    if (!cells.length) throw Error("No classes found. Include the full grid and time column.");
+    set(
+      cells.map((c) => ({
+        id: crypto.randomUUID(),
+        day: days.indexOf(c.day) + 1,
+        from: c.start,
+        to: c.end,
+        title: c.course ?? "",
+        code: c.course_code ?? "",
+        section: c.section ?? "",
+        room: c.room ?? "",
+        warning:
+          c.review_warning ||
+          (c.kind === "busy_block" ? "Check this unrecognized block or remove it." : ""),
+      })),
+    );
+  }
+  function transfer() {
+    try {
+      const cells = JSON.parse(sessionStorage.getItem("classicMeetings") ?? "null");
+      if (!Array.isArray(cells) || cells.length > 200)
+        throw Error("Choose a weekly schedule in Original schedule tools.");
+      version.current = JSON.stringify(term);
+      review(cells);
+      warn("");
+      dirty.current = true;
+      dialog.current?.showModal();
+      sessionStorage.removeItem("classicMeetings");
+      offer(false);
+    } catch {
+      warn("Couldn’t read this schedule. Select it again in Original schedule tools.");
+    }
+  }
   async function read(file: File) {
     warn("");
     if (
@@ -93,22 +128,7 @@ export function Scan({
       const result = await reader.parseScheduleImage(file, { onProgress: tell });
       if (!dialog.current) return;
       const cells = result.person.classes;
-      if (!cells.length) throw Error("No classes found. Include the full grid and time column.");
-      set(
-        cells.map((c) => ({
-          id: crypto.randomUUID(),
-          day: days.indexOf(c.day) + 1,
-          from: c.start,
-          to: c.end,
-          title: c.course ?? "",
-          code: c.course_code ?? "",
-          section: c.section ?? "",
-          room: c.room ?? "",
-          warning:
-            c.review_warning ||
-            (c.kind === "busy_block" ? "Check this unrecognized block or remove it." : ""),
-        })),
-      );
+      review(cells);
       show(URL.createObjectURL(file));
       dirty.current = true;
       dialog.current.showModal();
@@ -162,6 +182,17 @@ export function Scan({
   }
   return (
     <div className="scan">
+      {classic && (
+        <button
+          type="button"
+          data-review-classic
+          className="outline"
+          disabled={busy}
+          onClick={transfer}
+        >
+          Review original schedule
+        </button>
+      )}
       <label className="outline">
         <ScanLine size={18} />
         Scan schedule image
@@ -206,10 +237,12 @@ export function Scan({
             Check each weekly meeting. Matching codes and sections are combined. Only reviewed
             fields are saved.
           </p>
-          <details>
-            <summary>Original picture</summary>
-            {image && <img src={image} alt="Timetable for comparison" />}
-          </details>
+          {image && (
+            <details>
+              <summary>Original picture</summary>
+              {image && <img src={image} alt="Timetable for comparison" />}
+            </details>
+          )}
           {rows.map((r) => {
             const patch = (v: Partial<Row>) => set(rows.map((x) => (x === r ? { ...x, ...v } : x)));
             return (

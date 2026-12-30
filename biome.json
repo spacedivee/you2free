@@ -9,7 +9,11 @@
       "!!.wrangler",
       "!!test-results",
       "!!.staging.json",
+      "!!.accounts.json",
+      "!!.bridge.json",
+      "!!.private.json",
       "!!frontend/public/assets/ocr",
+      "!!frontend/public/classic",
       "!!archive"
     ]
   },

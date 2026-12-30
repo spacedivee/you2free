@@ -227,6 +227,8 @@ export function Setup({ step, state, go, editing, commit, image, dirty, refresh 
     wait(true);
     try {
       await commit(parsed.data);
+      const intent = publicApp && index === 4 ? sessionStorage.getItem("scheduleAction") : null;
+      if (intent) sessionStorage.removeItem("scheduleAction");
       dirty(false);
       go(
         editing
@@ -234,7 +236,9 @@ export function Setup({ step, state, go, editing, commit, image, dirty, refresh 
             ? "/profile"
             : "/settings"
           : index === 4
-            ? "/"
+            ? intent === "classic" || intent === "scan" || intent === "manual"
+              ? "/academics?start=" + intent
+              : "/"
             : setupPath(steps[index + 1]),
         index === 4,
       );
